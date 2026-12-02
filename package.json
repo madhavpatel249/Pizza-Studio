@@ -1,0 +1,20 @@
+{
+  "name": "ux-final-project-pizza-avatar",
+  "version": "1.0.0",
+  "description": "Voice and text conversational website avatar for pizza ordering",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "serve": "node server.js",
+    "test": "node testFlows.js"
+  },
+  "keywords": [
+    "ux",
+    "conversational-agent",
+    "speech-recognition",
+    "voice-user-interface",
+    "web-speech-api",
+    "accessibility"
+  ],
+  "license": "ISC"
+}

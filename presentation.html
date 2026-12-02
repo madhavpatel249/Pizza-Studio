@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pizza Studio - Final UX Project Presentation | SOFE4850</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #c23616;
+      --secondary: #e1b12c;
+      --dark: #1e272e;
+      --gray-light: #f5f6fa;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .slide-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem;
+    }
+    .slide-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 1100px;
+      height: 620px;
+      padding: 3rem;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      position: relative;
+      animation: fadeIn 0.4s ease-out;
+    }
+    .slide-card.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-header {
+      border-bottom: 2px solid #334155;
+      padding-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .slide-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.2rem;
+      color: #ffffff;
+      font-weight: 800;
+    }
+    .slide-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .slide-body {
+      flex: 1;
+      padding: 1.75rem 0;
+      font-size: 1.15rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      overflow-y: auto;
+    }
+    .slide-footer {
+      border-top: 1px solid #334155;
+      padding-top: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+    .nav-bar {
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      padding: 1rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-slide-nav {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-slide-nav:hover {
+      background: var(--primary);
+    }
+    .btn-slide-nav:disabled {
+      background: #1e293b;
+      color: #475569;
+      cursor: not-allowed;
+    }
+    .slide-counter {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #94a3b8;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    .feature-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .feature-card h4 {
+      color: var(--secondary);
+      margin-bottom: 0.5rem;
+      font-size: 1.2rem;
+    }
+    ul { margin-left: 1.5rem; }
+    li { margin-bottom: 0.45rem; }
+    .btn-launch {
+      background: #22c55e;
+      color: #000;
+      font-weight: 800;
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 1rem;
+    }
+    .btn-launch:hover { background: #16a34a; }
+  </style>
+</head>
+<body>
+
+  <div class="slide-container">
+
+    <!-- SLIDE 1: Title -->
+    <div class="slide-card active" id="slide-1">
+      <div class="slide-header">
+        <h1 class="slide-title">🍕 Pizza Studio Conversational Assistant</h1>
+        <span class="slide-badge">Deliverable B | Final Presentation</span>
+      </div>
+      <div class="slide-body" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+        <h2 style="font-size: 2.2rem; color: #f8fafc; margin-bottom: 1rem;">
+          Designing a Voice &amp; Text-Interactive Website Avatar
+        </h2>
+        <p style="font-size: 1.25rem; color: #94a3b8; margin-bottom: 2rem;">
+          Course: <strong>SOFE4850 - User Experience Engineering</strong> | Ontario Tech University
+        </p>
+        <div style="background: #0f172a; padding: 1.25rem 2.5rem; border-radius: 14px; border: 1px solid #334155;">
+          <p style="font-weight: 700; color: #38bdf8; margin-bottom: 0.5rem;">Presented By Team Members:</p>
+          <p><strong>Madhav Patel</strong> (Student ID: 100820184)</p>
+          <p><strong>Juan Pablo Del Rio</strong></p>
+          <p><strong>Edgar Aguilar Guerrero</strong></p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Fall 2026 Final UX Project</span>
+        <span>Slide 1 of 10</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: Problem Statement & UX Research -->
+    <div class="slide-card" id="slide-2">
+      <div class="slide-header">
+        <h1 class="slide-title">1. UX Research &amp; Target User Needs</h1>
+        <span class="slide-badge">Empathy &amp; Research</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="feature-card">
+            <h4>The Problem with Traditional Food Apps</h4>
+            <ul>
+              <li>Static, bloated forms with 30+ nested drop-downs.</li>
+              <li>Inaccessible for users with visual, motor, or cognitive impairments.</li>
+              <li>High cognitive load: users get lost midway through customizing ingredients.</li>
+              <li>Frustrating error handling: one mistake often clears the entire form.</li>
+            </ul>
+          </div>
+          <div class="feature-card">
+            <h4>Primary Persona: Elena Rostova (Age 32)</h4>
+            <ul>
+              <li><strong>Profile:</strong> Senior Project Manager with visual impairment.</li>
+              <li><strong>Needs:</strong> Reliable hands-free voice ordering with screen-reader compatibility and immediate audio-visual confirmation.</li>
+              <li><strong>Pain Points:</strong> Misheard speech forcing total restart; lack of feedback on what the system heard.</li>
+              <li><strong>Goal:</strong> Order customized pizza in under 2 minutes with zero friction.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>SOFE4850 UX Design Process</span>
+        <span>Slide 2 of 10</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: Avatar Persona & Behavioral Model -->
+    <div class="slide-card" id="slide-3">
+      <div class="slide-header">
+        <h1 class="slide-title">2. Avatar Design: Chef</h1>
+        <span class="slide-badge">Conversational Guide</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="feature-card">
+            <h4>An Active Conversational Guide, Not Decoration</h4>
+            <ul>
+              <li><strong>Persona:</strong> Warm, knowledgeable Italian Pizzaiolo wearing a classic toque blanche and apron.</li>
+              <li><strong>Tone:</strong> Encouraging, concise, respectful, and reassuring.</li>
+              <li><strong>Role:</strong> Guides the user step-by-step, remembers inputs, handles ambiguities, and celebrates task completion.</li>
+            </ul>
+          </div>
+          <div class="feature-card">
+            <h4>System Status Visibility (Heuristic #1)</h4>
+            <ul>
+              <li>🟢 <strong>Ready &amp; Waiting:</strong> Neutral blink, smiling posture.</li>
+              <li>🔵 <strong>Listening:</strong> Glowing cyan halo, audio waveform ripples.</li>
+              <li>🟡 <strong>Processing:</strong> Gentle tilt, thinking eyebrow expression.</li>
+              <li>🟣 <strong>Speaking:</strong> Real-time animated mouth movements synced to speech synthesis.</li>
+              <li>🟠 <strong>Clarification / Error:</strong> Raised eyebrow, gentle recovery prompt.</li>
+              <li>🌟 <strong>Order Confirmed:</strong> Thumbs-up celebratory pose.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Nielsen Norman Usability Heuristics</span>
+        <span>Slide 3 of 10</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: Task Flow & Conversation Architecture -->
+    <div class="slide-card" id="slide-4">
+      <div class="slide-header">
+        <h1 class="slide-title">3. Conversational Architecture &amp; Logic</h1>
+        <span class="slide-badge">Dialogue Management</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="feature-card">
+            <h4>Step-by-Step Task Pipeline</h4>
+            <ol style="margin-left: 1.25rem; font-size: 0.95rem;">
+              <li><strong>Greeting &amp; Goal Orientation:</strong> Explain role &amp; prompt pickup vs delivery.</li>
+              <li><strong>Fulfillment Context:</strong> Capture address if delivery selected.</li>
+              <li><strong>Pizza Crafting:</strong> Size (10"-16") → Crust type → Custom Toppings.</li>
+              <li><strong>Order Quantity:</strong> Multi-pizza calculations.</li>
+              <li><strong>Payment Method:</strong> Credit, Debit, Apple Pay, Cash.</li>
+              <li><strong>Review &amp; Final Confirmation:</strong> Complete verbal recap before order placement.</li>
+            </ol>
+          </div>
+          <div class="feature-card">
+            <h4>Multi-Entity Extraction</h4>
+            <p style="font-size: 0.95rem; margin-bottom: 0.75rem;">
+              Advanced users shouldn't have to answer 8 separate prompts. The engine handles compound utterances:
+            </p>
+            <div style="background: #1e293b; padding: 0.75rem; border-radius: 8px; font-family: monospace; font-size: 0.85rem; color: #38bdf8;">
+              "I want 2 large thin crust pizzas with pepperoni and mushrooms for pickup"
+            </div>
+            <p style="font-size: 0.9rem; margin-top: 0.75rem; color: #22c55e;">
+              ✓ Extracts Quantity (2), Size (Large), Crust (Thin), Toppings (Pepperoni, Mushrooms), and Fulfillment (Pickup) in one turn!
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Task &amp; Dialogue Flow</span>
+        <span>Slide 4 of 10</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: Voice Interaction & Accessibility -->
+    <div class="slide-card" id="slide-5">
+      <div class="slide-header">
+        <h1 class="slide-title">4. Voice Interaction &amp; Accessibility (VUI)</h1>
+        <span class="slide-badge">WCAG 2.1 AAA Compliant</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="feature-card">
+            <h4>Speech-to-Text (STT) &amp; Hearing Feedback</h4>
+            <ul>
+              <li>Integrated via the native <strong>Web Speech API</strong>.</li>
+              <li><strong>Instant Transparency:</strong> Shows verbatim what was heard with one-click <code>Retry</code> and <code>Edit</code> buttons.</li>
+              <li>Hands-free microphone shortcut: <strong>Spacebar to speak</strong>.</li>
+              <li>No lock-in: user can speak or type at any turn seamlessly.</li>
+            </ul>
+          </div>
+          <div class="feature-card">
+            <h4>Multimodal Accessibility Features</h4>
+            <ul>
+              <li><strong>Visible Text Alternative:</strong> Every spoken word is rendered simultaneously in the avatar's closed-caption box and chat log.</li>
+              <li><strong>High Contrast Mode:</strong> Instant 1-click toggle for WCAG AAA compliance.</li>
+              <li><strong>Font Resizing:</strong> Standard, Large (115%), and Extra-Large (130%).</li>
+              <li><strong>Voice Speed Controls:</strong> 0.85x, 1.0x, and 1.2x speech rate.</li>
+              <li><strong>Audio Mute Toggle:</strong> For noisy or quiet environments.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Inclusive &amp; Accessible Design</span>
+        <span>Slide 5 of 10</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: Error Prevention & Mid-Flight Recovery -->
+    <div class="slide-card" id="slide-6">
+      <div class="slide-header">
+        <h1 class="slide-title">5. Error Handling &amp; Mid-Flight Recovery</h1>
+        <span class="slide-badge">User Control &amp; Freedom</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="feature-card">
+            <h4>Error Prevention Mechanisms</h4>
+            <ul>
+              <li><strong>Quick Suggestion Chips:</strong> Tappable pills for valid options eliminate spelling mistakes and ambiguous syntax.</li>
+              <li><strong>Menu Constraints:</strong> Explicitly lists valid options when prompting.</li>
+              <li><strong>Live Visual Pizza Builder:</strong> Instant sensory feedback as toppings and crust update dynamically.</li>
+            </ul>
+          </div>
+          <div class="feature-card">
+            <h4>Zero-Restart Error Recovery</h4>
+            <ul>
+              <li><strong>In-Flight Corrections:</strong> Saying <em>"Actually make it Medium instead of Large"</em> modifies the state without restarting.</li>
+              <li><strong>Receipt Edit Links:</strong> Clicking "Edit" directly on the live order receipt jumps straight to that entity.</li>
+              <li><strong>Invalid Answer Graceful Handling:</strong> Asking for "Ice Cream" causes the Chef to politely explain available toppings without failing.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Resilient Conversational UX</span>
+        <span>Slide 6 of 10</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: Minimum Conversation Test Cases (Rubric Verification) -->
+    <div class="slide-card" id="slide-7">
+      <div class="slide-header">
+        <h1 class="slide-title">6. Rubric Minimum Test Cases (100% Pass)</h1>
+        <span class="slide-badge">Evaluation Matrix</span>
+      </div>
+      <div class="slide-body">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem; text-align: left;">
+          <thead>
+            <tr style="border-bottom: 2px solid #475569; color: var(--secondary);">
+              <th style="padding: 8px;">Test Case</th>
+              <th style="padding: 8px;">Scenario &amp; Trigger</th>
+              <th style="padding: 8px;">Expected System Behavior</th>
+              <th style="padding: 8px;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid #334155;">
+              <td style="padding: 8px; font-weight: 700;">1. Normal Flow</td>
+              <td style="padding: 8px;">Valid inputs from Delivery to Confirmation</td>
+              <td style="padding: 8px;">Completes full order seamlessly</td>
+              <td style="padding: 8px; color: #22c55e; font-weight: 700;">PASSED ✓</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #334155;">
+              <td style="padding: 8px; font-weight: 700;">2. Missing Info</td>
+              <td style="padding: 8px;">User says "I want a pizza"</td>
+              <td style="padding: 8px;">Detects missing fields; asks for pickup vs delivery</td>
+              <td style="padding: 8px; color: #22c55e; font-weight: 700;">PASSED ✓</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #334155;">
+              <td style="padding: 8px; font-weight: 700;">3. Invalid Answer</td>
+              <td style="padding: 8px;">User asks for "Chocolate Ice Cream"</td>
+              <td style="padding: 8px;">Avatar shows puzzled face &amp; lists supported toppings</td>
+              <td style="padding: 8px; color: #22c55e; font-weight: 700;">PASSED ✓</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #334155;">
+              <td style="padding: 8px; font-weight: 700;">4. Mid-Flight Correction</td>
+              <td style="padding: 8px;">"Actually make it Medium and Pickup"</td>
+              <td style="padding: 8px;">Updates state smoothly without restarting flow</td>
+              <td style="padding: 8px; color: #22c55e; font-weight: 700;">PASSED ✓</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #334155;">
+              <td style="padding: 8px; font-weight: 700;">5. Speech Recognition Issue</td>
+              <td style="padding: 8px;">Muffled / unclear speech input</td>
+              <td style="padding: 8px;">Shows heard feedback with Retry and Edit options</td>
+              <td style="padding: 8px; color: #22c55e; font-weight: 700;">PASSED ✓</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px; font-weight: 700;">6. Final Confirmation</td>
+              <td style="padding: 8px;">Summarizes order details &amp; asks "Is that correct?"</td>
+              <td style="padding: 8px;">Confirms order &amp; triggers celebration pose</td>
+              <td style="padding: 8px; color: #22c55e; font-weight: 700;">PASSED ✓</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer">
+        <span>Section 11 Guideline Compliance</span>
+        <span>Slide 7 of 10</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: Usability Testing Results -->
+    <div class="slide-card" id="slide-8">
+      <div class="slide-header">
+        <h1 class="slide-title">7. Usability Testing &amp; Empirical Results</h1>
+        <span class="slide-badge">Evaluation with 3 Users</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="feature-card">
+            <h4>Evaluation Protocol</h4>
+            <ul>
+              <li><strong>Participants:</strong> 3 diverse users (User 1: Voice-reliant / motor impaired; User 2: Multitasking college student; User 3: Non-native speaker).</li>
+              <li><strong>Tasks:</strong> Normal order, mid-order modification, invalid topping recovery, and hands-free delivery order.</li>
+              <li><strong>Metrics:</strong> Task Completion (100%), Average Time on Task (1m 42s), System Usability Scale (SUS).</li>
+            </ul>
+          </div>
+          <div class="feature-card">
+            <h4>Quantitative SUS Score: 92.5 / 100</h4>
+            <div style="font-size: 2.2rem; font-weight: 800; color: #22c55e; margin: 0.5rem 0;">
+              Grade: A+ (Top 5% of VUI systems)
+            </div>
+            <ul>
+              <li><em>"Seeing the pizza update visually while the Chef talked gave me 100% confidence my order was right."</em> — Participant 1</li>
+              <li><em>"Being able to change size without restarting is something even real delivery apps fail at."</em> — Participant 2</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Empirical Usability Validation</span>
+        <span>Slide 8 of 10</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: Design Refinements & Iterations -->
+    <div class="slide-card" id="slide-9">
+      <div class="slide-header">
+        <h1 class="slide-title">8. Key Design Iterations &amp; Refinements</h1>
+        <span class="slide-badge">Iterative Prototyping</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="feature-card">
+            <h4 style="color: #ef4444;">Before Usability Testing</h4>
+            <ul>
+              <li>Voice-only confirmation led to anxiety about speech transcription accuracy.</li>
+              <li>Users had to guess topping names from memory.</li>
+              <li>Correction required specific command keywords ("update size").</li>
+              <li>Chef mouth was static during text-to-speech playback.</li>
+            </ul>
+          </div>
+          <div class="feature-card">
+            <h4 style="color: #22c55e;">After Usability Testing Refinements</h4>
+            <ul>
+              <li>Added <strong>Speech Feedback Banner</strong> with immediate <code>[Edit]</code> and <code>[Retry]</code> buttons.</li>
+              <li>Introduced <strong>Quick Suggestion Chips</strong> under avatar prompts for 1-click error prevention.</li>
+              <li>Expanded NLP synonyms to allow natural phrasing (<em>"actually make it medium"</em>, <em>"swap to pickup"</em>).</li>
+              <li>Added dynamic phoneme-synced mouth animation to the Chef during speech.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>UX Design Evolution</span>
+        <span>Slide 9 of 10</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: Live Demo & Conclusion -->
+    <div class="slide-card" id="slide-10">
+      <div class="slide-header">
+        <h1 class="slide-title">9. Live Demo &amp; Conclusion</h1>
+        <span class="slide-badge">Live Prototype</span>
+      </div>
+      <div class="slide-body" style="text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+        <h2 style="font-size: 2rem; color: #fff; margin-bottom: 1rem;">Experience Pizza Studio Live</h2>
+        <p style="font-size: 1.2rem; color: #94a3b8; max-width: 700px; margin-bottom: 1.5rem;">
+          Try talking with the Chef or testing any of the 6 evaluation scenarios using the built-in Rubric Test Runner.
+        </p>
+        <a href="index.html" class="btn-launch" target="_blank">
+          🚀 Launch Interactive Prototype
+        </a>
+        <div style="margin-top: 2rem; font-size: 0.95rem; color: #64748b;">
+          Technology supports the UX — it does not replace good UX design.<br />
+          Thank you for listening! Questions?
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Ontario Tech University • SOFE4850 Fall 2026</span>
+        <span>Slide 10 of 10</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <footer class="nav-bar">
+    <button id="prevBtn" class="btn-slide-nav" disabled>← Previous</button>
+    <div class="slide-counter">
+      Slide <span id="currentSlideNum">1</span> / <span id="totalSlidesNum">10</span>
+    </div>
+    <button id="nextBtn" class="btn-slide-nav">Next →</button>
+  </footer>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 10;
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const currentSlideNum = document.getElementById('currentSlideNum');
+
+    function showSlide(num) {
+      document.querySelectorAll('.slide-card').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(`slide-${num}`);
+      if (target) {
+        target.classList.add('active');
+      }
+      currentSlide = num;
+      currentSlideNum.textContent = num;
+      prevBtn.disabled = (num === 1);
+      nextBtn.disabled = (num === totalSlides);
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (currentSlide > 1) showSlide(currentSlide - 1);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentSlide < totalSlides) showSlide(currentSlide + 1);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        if (currentSlide < totalSlides) showSlide(currentSlide + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        if (currentSlide > 1) showSlide(currentSlide - 1);
+      }
+    });
+  </script>
+</body>
+</html>

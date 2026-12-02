@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pizza Studio — Voice &amp; Text Ordering</title>
+  <meta name="description" content="Simple, accessible voice and text pizza ordering assistant with the Chef." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+
+  <!-- Minimal Top Bar -->
+  <header class="app-header" role="banner">
+    <div class="header-inner">
+      <div class="brand-section">
+        <div class="brand-logo" aria-hidden="true"><i data-lucide="pizza"></i></div>
+        <div class="brand-title">
+          <h1>Pizza Studio</h1>
+          <span class="brand-badge">Voice &amp; Text Assistant</span>
+        </div>
+      </div>
+
+      <div class="header-actions" role="toolbar" aria-label="Controls and accessibility">
+        <button id="btnOpenTestDrawer" type="button" class="btn-ghost" title="Run automated rubric test scenarios">
+          <i data-lucide="flask-conical"></i> Test Cases
+        </button>
+
+        <div class="a11y-wrapper">
+          <button id="btnA11yMenu" type="button" class="btn-ghost" aria-haspopup="true" aria-expanded="false">
+            <i data-lucide="accessibility"></i> Accessibility
+          </button>
+          <div id="a11yPopover" class="a11y-popover" role="dialog" aria-label="Accessibility settings">
+            <div class="a11y-row">
+              <span>High Contrast</span>
+              <button id="btnHighContrast" type="button" class="a11y-toggle-btn" aria-pressed="false">Off</button>
+            </div>
+            <div class="a11y-row">
+              <span id="textSizeLabel">Text Size</span>
+              <div class="text-size-group" role="radiogroup" aria-labelledby="textSizeLabel">
+                <button type="button" class="text-size-btn is-active" data-text-size="standard" aria-pressed="true" aria-label="Standard text" title="Standard text">A</button>
+                <button type="button" class="text-size-btn" data-text-size="large" aria-pressed="false" aria-label="Large text" title="Large text">A</button>
+                <button type="button" class="text-size-btn" data-text-size="xlarge" aria-pressed="false" aria-label="Extra large text" title="Extra large text">A</button>
+              </div>
+            </div>
+            <div class="a11y-row">
+              <span>Chef Voice Audio</span>
+              <button id="btnVoiceMute" type="button" class="a11y-toggle-btn" aria-pressed="true">On</button>
+            </div>
+            <div class="a11y-row">
+              <label for="speechRateSelect">Voice Speed</label>
+              <select id="speechRateSelect" class="a11y-select">
+                <option value="0.85">0.85x Slow</option>
+                <option value="1.0" selected>1.0x Normal</option>
+                <option value="1.2">1.2x Fast</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button id="btnRestart" type="button" class="btn-ghost btn-danger" title="Start a new order">
+          <i data-lucide="rotate-ccw"></i> New Order
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Clean 2-Column Workspace -->
+  <main id="mainContent" class="app-main" role="main">
+
+    <!-- LEFT / PRIMARY: Unified Conversational Assistant -->
+    <section class="surface-card assistant-card" aria-label="Conversational pizza ordering">
+      <!-- 5-Step Progress Indicator -->
+      <nav class="order-stepper" aria-label="Order progress">
+        <div id="step-1" class="step-pill active"><span class="step-num">1</span> Delivery / Pickup</div>
+        <div id="step-2" class="step-pill"><span class="step-num">2</span> Size &amp; Crust</div>
+        <div id="step-3" class="step-pill"><span class="step-num">3</span> Toppings</div>
+        <div id="step-4" class="step-pill"><span class="step-num">4</span> Qty &amp; Pay</div>
+        <div id="step-5" class="step-pill"><span class="step-num">5</span> Confirm</div>
+      </nav>
+
+      <!-- Compact Chef Avatar Hero Strip -->
+      <div class="avatar-stage-container">
+        <div class="avatar-figure" id="avatarContainer" aria-label="Animated Chef assistant">
+          <!-- SVG rendered by avatar.js -->
+        </div>
+
+        <div class="avatar-meta-col">
+          <div class="avatar-top-row">
+            <span class="avatar-name">The Chef</span>
+            <span id="systemStatusBadge" class="status-pill-badge status-ready" role="status" aria-live="polite">
+              <span class="status-dot"></span>
+              <span id="statusText">Ready</span>
+            </span>
+            <div class="waveform-container" aria-hidden="true">
+              <span class="waveform-bar"></span>
+              <span class="waveform-bar"></span>
+              <span class="waveform-bar"></span>
+              <span class="waveform-bar"></span>
+            </div>
+          </div>
+          <p id="avatarCaptionText" class="avatar-caption-line" aria-live="polite">
+            Welcome to Pizza Studio! Would you like pickup or delivery?
+          </p>
+        </div>
+      </div>
+
+      <!-- Airy Chat History -->
+      <div id="chatHistory" class="chat-history-container" role="log" aria-live="polite">
+        <!-- Messages injected dynamically -->
+      </div>
+
+      <!-- Unified Voice + Text Interaction Dock -->
+      <div class="interaction-dock">
+        <!-- Speech Recognition Feedback Banner (Visible when listening / after voice input) -->
+        <div id="speechHeardBox" class="speech-heard-box" style="display: none;" role="status">
+          <div>
+            <strong>Heard:</strong>
+            <span id="heardTextContent" class="heard-text">Listening...</span>
+          </div>
+          <div class="speech-heard-actions">
+            <button id="btnRetrySpeech" type="button" class="btn-tiny">Retry</button>
+            <button id="btnEditSpeech" type="button" class="btn-tiny">Edit</button>
+          </div>
+        </div>
+
+        <!-- Contextual Quick Reply Chips -->
+        <div id="quickChipsContainer" class="quick-chips-container" role="group" aria-label="Quick choices">
+          <!-- Chips injected dynamically -->
+        </div>
+
+        <!-- Clean Pill Input + Mic + Send -->
+        <div class="chat-input-bar">
+          <input
+            type="text"
+            id="chatInput"
+            class="chat-text-input"
+            placeholder="Type your answer, tap a choice above, or click the mic..."
+            aria-label="Type your response to the Chef"
+            autocomplete="off"
+          />
+          <button
+            id="mainMicBtn"
+            type="button"
+            class="mic-action-btn"
+            aria-label="Click or press Spacebar to speak"
+            title="Speak (or press Spacebar)"
+          >
+            <i data-lucide="mic"></i>
+          </button>
+          <button id="sendBtn" type="button" class="btn-send" aria-label="Send message" title="Send">
+            <i data-lucide="send-horizontal"></i>
+          </button>
+        </div>
+        <div class="input-hint">Tip: Press <strong>Spacebar</strong> anytime to talk, or say <em>"Change size to Medium"</em> to edit without restarting.</div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR: Live Pizza Preview & Clean Order Summary -->
+    <aside class="surface-card order-summary-card" aria-labelledby="orderSummaryTitle">
+      <div class="summary-header">
+        <h2 id="orderSummaryTitle">Your Order</h2>
+        <span id="ticketFulfillment" class="order-pill-type">NEW ORDER</span>
+      </div>
+
+      <!-- Compact Visual Pizza Preview -->
+      <div class="pizza-stage" aria-hidden="true">
+        <div class="pizza-canvas-wrapper" id="pizzaVisualizerContainer"></div>
+      </div>
+
+      <!-- Clean Order Breakdown -->
+      <div class="ticket-items-list">
+        <div class="ticket-item-row" id="ticketAddressRow" style="display: none;">
+          <span class="ticket-item-label">Address</span>
+          <span class="ticket-item-val" id="ticketAddress">—</span>
+        </div>
+        <div class="ticket-item-row">
+          <span class="ticket-item-label">Size</span>
+          <span class="ticket-item-val" id="ticketSize">—</span>
+        </div>
+        <div class="ticket-item-row">
+          <span class="ticket-item-label">Crust</span>
+          <span class="ticket-item-val" id="ticketCrust">—</span>
+        </div>
+        <div class="ticket-item-row">
+          <span class="ticket-item-label">Toppings</span>
+          <span class="ticket-item-val" id="ticketToppings">—</span>
+        </div>
+        <div class="ticket-item-row">
+          <span class="ticket-item-label">Quantity</span>
+          <span class="ticket-item-val" id="ticketQuantity">1</span>
+        </div>
+        <div class="ticket-item-row">
+          <span class="ticket-item-label">Payment</span>
+          <span class="ticket-item-val" id="ticketPayment">—</span>
+        </div>
+      </div>
+
+      <!-- Pricing -->
+      <div class="ticket-pricing">
+        <div class="ticket-pricing-row">
+          <span>Subtotal</span>
+          <span id="ticketSubtotal">$0.00</span>
+        </div>
+        <div class="ticket-pricing-row">
+          <span>Delivery</span>
+          <span id="ticketDelivery">$0.00</span>
+        </div>
+        <div class="ticket-pricing-row">
+          <span>Tax (13% HST)</span>
+          <span id="ticketTax">$0.00</span>
+        </div>
+        <div class="ticket-pricing-row total-row">
+          <span>Total</span>
+          <span id="ticketTotal">$0.00</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="ticket-actions-row">
+        <button id="btnConfirmTicket" type="button" class="btn-confirm-order" disabled>
+          Confirm Order
+        </button>
+        <button id="btnCancelTicket" type="button" class="btn-cancel-order">
+          Cancel
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Interactive Test Runner Drawer -->
+  <div id="testDrawerOverlay" class="drawer-overlay" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h3 id="drawerTitle" class="drawer-title-row"><i data-lucide="flask-conical"></i> Test Scenarios</h3>
+        <button id="btnCloseTestDrawer" type="button" class="btn-ghost" aria-label="Close test cases drawer"><i data-lucide="x"></i></button>
+      </div>
+      <div class="drawer-body">
+        <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          Run the 6 conversation test cases to watch the assistant handle normal flow, missing details, invalid inputs, and mid-order edits.
+        </p>
+        <div id="testScenariosList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Footer -->
+  <footer class="app-footer" role="contentinfo">
+    <span>Pizza Studio · Voice &amp; Text Ordering Assistant</span>
+    <div class="footer-links">
+      <a href="presentation.html">Presentation</a>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/lucide.js"></script>
+  <script src="js/avatar.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/pizzaVisualizer.js"></script>
+  <script src="js/conversationEngine.js"></script>
+  <script src="js/testRunner.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
