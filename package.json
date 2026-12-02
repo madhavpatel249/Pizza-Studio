@@ -2,10 +2,10 @@
   "name": "ux-final-project-pizza-avatar",
   "version": "1.0.0",
   "description": "Voice and text conversational website avatar for pizza ordering",
-  "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "serve": "node server.js",
+    "build": "mkdir -p dist && cp index.html presentation.html dist/ && cp -R css js dist/",
     "test": "node testFlows.js"
   },
   "keywords": [

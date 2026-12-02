@@ -1,4 +1,6 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": false
+  "framework": null,
+  "installCommand": "echo skip",
+  "buildCommand": "mkdir -p dist && cp index.html presentation.html dist/ && cp -R css js dist/",
+  "outputDirectory": "dist"
 }
