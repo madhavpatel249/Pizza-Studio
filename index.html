@@ -71,7 +71,7 @@
     </div>
   </header>
 
-  <!-- Clean 2-Column Workspace -->
+  <!-- Two-column workspace: Conversation · Order -->
   <main id="mainContent" class="app-main" role="main">
 
     <!-- LEFT / PRIMARY: Unified Conversational Assistant -->
@@ -79,13 +79,17 @@
       <!-- 5-Step Progress Indicator -->
       <nav class="order-stepper" aria-label="Order progress">
         <div id="step-1" class="step-pill active"><span class="step-num">1</span> Delivery / Pickup</div>
+        <div class="step-connector" data-from="step-1" aria-hidden="true"><span class="step-connector-fill"></span></div>
         <div id="step-2" class="step-pill"><span class="step-num">2</span> Size &amp; Crust</div>
+        <div class="step-connector" data-from="step-2" aria-hidden="true"><span class="step-connector-fill"></span></div>
         <div id="step-3" class="step-pill"><span class="step-num">3</span> Toppings</div>
+        <div class="step-connector" data-from="step-3" aria-hidden="true"><span class="step-connector-fill"></span></div>
         <div id="step-4" class="step-pill"><span class="step-num">4</span> Qty &amp; Pay</div>
+        <div class="step-connector" data-from="step-4" aria-hidden="true"><span class="step-connector-fill"></span></div>
         <div id="step-5" class="step-pill"><span class="step-num">5</span> Confirm</div>
       </nav>
 
-      <!-- Compact Chef Avatar Hero Strip -->
+      <!-- Chef Avatar Hero Strip -->
       <div class="avatar-stage-container">
         <div class="avatar-figure" id="avatarContainer" aria-label="Animated Chef assistant">
           <!-- SVG rendered by avatar.js -->
@@ -105,9 +109,11 @@
               <span class="waveform-bar"></span>
             </div>
           </div>
-          <p id="avatarCaptionText" class="avatar-caption-line" aria-live="polite">
-            Welcome to Pizza Studio! Would you like pickup or delivery?
-          </p>
+          <div class="avatar-caption-bubble">
+            <p id="avatarCaptionText" class="avatar-caption-line" aria-live="polite">
+              Welcome to Pizza Studio! Would you like pickup or delivery?
+            </p>
+          </div>
         </div>
       </div>
 

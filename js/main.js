@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const visualizer = new PizzaVisualizer('pizzaVisualizerContainer');
 
   let engine = null;
+  let stepperRenderId = 0;
 
   const speechService = new SpeechService({
     avatar,
@@ -43,8 +44,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if (chatContainer) chatContainer.innerHTML = '';
     const heardBox = document.getElementById('speechHeardBox');
     if (heardBox) heardBox.style.display = 'none';
+    const chipsContainer = document.getElementById('quickChipsContainer');
+    if (chipsContainer) chipsContainer.innerHTML = '';
+    document.querySelectorAll('.step-connector').forEach((c) => {
+      c.classList.remove('is-filled', 'is-filling');
+    });
     originalStart();
   };
+
+  window.engineInstance = engine;
+
+  const btnRestart = document.getElementById('btnRestart');
+  if (btnRestart) {
+    btnRestart.addEventListener('click', (e) => {
+      e.preventDefault();
+      engine.start();
+    });
+  }
 
   const testRunner = new RubricTestRunner(engine);
   window.appRunner = testRunner;
@@ -180,11 +196,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- Restart & Drawer Controls ---
-  const btnRestart = document.getElementById('btnRestart');
-  if (btnRestart) {
-    btnRestart.addEventListener('click', () => engine.start());
-  }
-
   const btnOpenTestDrawer = document.getElementById('btnOpenTestDrawer');
   const btnCloseTestDrawer = document.getElementById('btnCloseTestDrawer');
   const testDrawerOverlay = document.getElementById('testDrawerOverlay');
@@ -280,6 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateStepperUI(order, currentStep) {
+    const renderId = ++stepperRenderId;
     const steps = [
       { id: 'step-1', done: Boolean(order.fulfillment && (order.fulfillment !== 'delivery' || order.address)), active: currentStep === 'FULFILLMENT' || currentStep === 'ADDRESS' },
       { id: 'step-2', done: Boolean(order.size && order.crust), active: currentStep === 'SIZE' || currentStep === 'CRUST' },
@@ -293,12 +305,27 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!el) return;
       el.classList.remove('active', 'done');
       const numEl = el.querySelector('.step-num');
+      const connector = document.querySelector(`.step-connector[data-from="${s.id}"]`);
+
       if (s.done) {
         el.classList.add('done');
         if (numEl) numEl.textContent = '✓';
+        if (connector) {
+          connector.classList.remove('is-filling');
+          if (!connector.classList.contains('is-filled')) {
+            connector.classList.add('is-filling');
+            requestAnimationFrame(() => {
+              if (renderId !== stepperRenderId) return;
+              connector.classList.add('is-filled');
+            });
+          } else {
+            connector.classList.add('is-filled');
+          }
+        }
       } else {
         if (numEl) numEl.textContent = String(idx + 1);
         if (s.active) el.classList.add('active');
+        if (connector) connector.classList.remove('is-filled', 'is-filling');
       }
     });
   }
@@ -383,5 +410,4 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.speechServiceInstance = speechService;
-  window.engineInstance = engine;
 });

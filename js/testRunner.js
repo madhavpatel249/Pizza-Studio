@@ -6,11 +6,12 @@ class RubricTestRunner {
   constructor(engine) {
     this.engine = engine;
     this.isRunning = false;
+    this.pace = 3.5;
     this.testCases = [
       {
         id: 'test-normal',
         title: 'Test Case 1: Normal Task Completion',
-        tag: 'Rubric Requirement',
+        tag: '',
         desc: 'Verifies the complete standard path: Delivery, Large, Pepperoni & Mushrooms, 2 pizzas, 123 Main St, Credit Card, and final confirmation.',
         steps: [
           { input: 'Delivery', delay: 1200 },
@@ -111,7 +112,7 @@ class RubricTestRunner {
       <div class="test-scenario-card" id="card-${tc.id}">
         <div class="test-scenario-title">
           <span>${tc.title}</span>
-          <span class="test-tag">${tc.tag}</span>
+          ${tc.tag ? `<span class="test-tag">${tc.tag}</span>` : ''}
         </div>
         <p class="test-scenario-desc">${tc.desc}</p>
         <button class="btn-run-scenario" onclick="window.appRunner.runTestCase(${idx})">
@@ -138,12 +139,12 @@ class RubricTestRunner {
     const overlay = document.getElementById('testDrawerOverlay');
     if (overlay) overlay.classList.remove('open');
 
-    // Reset conversation
+    // Reset conversation, then wait so the greeting can play
     this.engine.start();
+    await new Promise((resolve) => setTimeout(resolve, 4000));
 
-    // Loop through steps with realistic pause
     for (const step of tc.steps) {
-      await new Promise(resolve => setTimeout(resolve, step.delay));
+      await new Promise((resolve) => setTimeout(resolve, Math.round(step.delay * this.pace)));
       this.engine.processUserInput(step.input);
     }
 

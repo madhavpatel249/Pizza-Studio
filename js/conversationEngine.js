@@ -63,12 +63,25 @@ class ConversationEngine {
     this.stepHistory = [];
     this.history = [];
     this.correctionMode = false;
+    this.awaitingEdit = null;
+    this.inputSeq = (this.inputSeq || 0) + 1;
+  }
+
+  containsAlias(text, alias) {
+    const escaped = String(alias).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i').test(text);
   }
 
   start() {
+    if (this.speechService && typeof this.speechService.stopSpeaking === 'function') {
+      this.speechService.stopSpeaking();
+    }
     this.reset();
+    if (this.avatar && typeof this.avatar.setState === 'function') {
+      this.avatar.setState('idle', 'Your turn', { force: true });
+    }
     const greetingText = `Hi! I'm the Chef, your voice and text pizza assistant. I'll help you craft the perfect pizza step-by-step. Would you like your order for <strong>pickup</strong> or <strong>delivery</strong>?`;
-    
+
     this.addAvatarMessage(greetingText, [
       { text: 'Delivery', icon: 'truck', value: 'Delivery' },
       { text: 'Pickup', icon: 'store', value: 'Pickup' }
@@ -88,10 +101,12 @@ class ConversationEngine {
 
     // Set avatar to processing
     if (this.avatar) {
-      this.avatar.setState('processing', 'The Chef is thinking...');
+      this.avatar.setState('processing', 'Thinking');
     }
 
+    const seq = this.inputSeq;
     setTimeout(() => {
+      if (seq !== this.inputSeq) return;
       this.handleInput(input);
     }, 450);
   }
@@ -101,6 +116,12 @@ class ConversationEngine {
 
     // 0. Check for global commands (restart, help, cancel, what did you say)
     if (this.handleGlobalCommands(text)) {
+      return;
+    }
+
+    // 0b. User already said they want to edit a field — apply the new value
+    if (this.awaitingEdit) {
+      this.applyEditValue(input, text);
       return;
     }
 
@@ -212,7 +233,7 @@ class ConversationEngine {
   }
 
   handleSizeStep(text) {
-    const matchedSize = this.menu.sizes.find(s => s.aliases.some(alias => text.includes(alias)));
+    const matchedSize = this.menu.sizes.find(s => s.aliases.some(alias => this.containsAlias(text, alias)));
     if (matchedSize) {
       this.order.size = matchedSize.id;
       if (this.order.crust) {
@@ -238,7 +259,7 @@ class ConversationEngine {
   }
 
   handleCrustStep(text) {
-    const matchedCrust = this.menu.crusts.find(c => c.aliases.some(alias => text.includes(alias)));
+    const matchedCrust = this.menu.crusts.find(c => c.aliases.some(alias => this.containsAlias(text, alias)));
     if (matchedCrust) {
       this.order.crust = matchedCrust.id;
       if (this.order.toppings && this.order.toppings.length > 0) {
@@ -293,7 +314,7 @@ class ConversationEngine {
     });
 
     this.menu.toppings.forEach(topping => {
-      if (topping.aliases.some(alias => text.includes(alias))) {
+      if (topping.aliases.some(alias => this.containsAlias(text, alias))) {
         if (!extracted.includes(topping.id)) {
           extracted.push(topping.id);
         }
@@ -387,7 +408,7 @@ class ConversationEngine {
   }
 
   handlePaymentStep(text) {
-    const matchedPay = this.menu.payments.find(p => p.aliases.some(alias => text.includes(alias)));
+    const matchedPay = this.menu.payments.find(p => p.aliases.some(alias => this.containsAlias(text, alias)));
     if (matchedPay) {
       this.order.paymentMethod = matchedPay.id;
       this.currentStep = 'CONFIRMATION';
@@ -427,7 +448,7 @@ class ConversationEngine {
 
     this.addAvatarMessage(summarySpeech, [
       { text: 'Yes, Confirm Order!', icon: 'check', value: 'Yes, that is correct' },
-      { text: 'Change Something', icon: 'pencil', value: 'I want to change something' },
+      { text: 'Change Something', icon: 'pencil', value: 'change something' },
       { text: 'Cancel', icon: 'x', value: 'Cancel order' }
     ]);
   }
@@ -447,93 +468,273 @@ class ConversationEngine {
         { text: 'Order Another Pizza', icon: 'pizza', value: 'Start new order' }
       ]);
     } else if (text.includes('no') || text.includes('change') || text.includes('wrong') || text.includes('edit')) {
-      this.avatar.setState('idle');
-      this.addAvatarMessage(`No problem at all! What would you like to change? You can say "Change size to Medium", "Change crust to Thin", "Change toppings to Pepperoni", or "Change to Pickup".`, [
-        { text: 'Change Size', value: 'Change size to Medium' },
-        { text: 'Change Toppings', value: 'Change toppings' },
-        { text: 'Change Fulfillment', value: 'Change to pickup' },
-        { text: 'Change Payment', value: 'Change payment to Debit' }
-      ]);
+      this.askWhatToChange();
     } else {
       this.avatar.setState('confused');
       this.addAvatarMessage(`Is the order summary correct? Please answer <strong>Yes</strong> to confirm or tell me what you'd like to change.`, [
         { text: 'Yes, looks good', icon: 'check', value: 'Yes' },
-        { text: 'Change size/toppings', icon: 'pencil', value: 'I want to change something' }
+        { text: 'Change Something', icon: 'pencil', value: 'change something' }
       ]);
     }
   }
 
   // --- Dynamic In-Flight Correction & Error Recovery ---
 
+  detectEditField(text) {
+    if (/\b(size|how big)\b/.test(text)) return 'size';
+    if (/\bcrust\b/.test(text)) return 'crust';
+    if (/\btopping/.test(text)) return 'toppings';
+    if (/\b(quantity|how many|number of pizzas)\b/.test(text)) return 'quantity';
+    if (/\b(payment|pay(ing)?|card|debit|cash|apple pay)\b/.test(text) && !/\bconfirm\b/.test(text)) return 'payment';
+    if (/\b(pickup|delivery|address|fulfillment)\b/.test(text)) return 'fulfillment';
+    return null;
+  }
+
+  isGenericChangeRequest(text) {
+    const t = text.trim().replace(/[.!?]+$/, '');
+    return /^(i want to |i'd like to |please )?(change( something)?|edit( something)?|modify( something)?)$/.test(t)
+      || t === 'no'
+      || t === 'wrong'
+      || t === 'not quite';
+  }
+
+  askWhatToChange() {
+    this.awaitingEdit = null;
+    this.avatar.setState('idle', 'What should we change?');
+    this.addAvatarMessage(`No problem — what would you like to change?`, [
+      { text: 'Size', value: 'change the size' },
+      { text: 'Crust', value: 'change the crust' },
+      { text: 'Toppings', value: 'change the toppings' },
+      { text: 'Quantity', value: 'change the quantity' },
+      { text: 'Pickup / Delivery', value: 'change pickup or delivery' },
+      { text: 'Payment', value: 'change the payment' }
+    ]);
+    this.notifyState();
+  }
+
+  promptEditField(field) {
+    this.awaitingEdit = field;
+    this.avatar.setState('idle');
+
+    if (field === 'size') {
+      this.addAvatarMessage(`What size would you like instead?`, [
+        { text: 'Small (10")', value: 'Small' },
+        { text: 'Medium (12")', value: 'Medium' },
+        { text: 'Large (14")', value: 'Large' },
+        { text: 'X-Large (16")', value: 'X-Large' }
+      ]);
+    } else if (field === 'crust') {
+      this.addAvatarMessage(`What crust would you like instead?`, [
+        { text: 'Hand-Tossed', value: 'Hand-Tossed' },
+        { text: 'Thin Crust', value: 'Thin Crust' },
+        { text: 'Deep Dish', value: 'Deep Dish' },
+        { text: 'Gluten-Free', value: 'Gluten-Free' }
+      ]);
+    } else if (field === 'toppings') {
+      this.addAvatarMessage(`Which toppings should we use instead? You can name more than one.`, [
+        { text: 'Pepperoni & Mushrooms', value: 'Pepperoni and mushrooms' },
+        { text: 'Sausage & Peppers', value: 'Sausage and peppers' },
+        { text: 'Plain Cheese', value: 'Just cheese' }
+      ]);
+    } else if (field === 'quantity') {
+      this.addAvatarMessage(`How many pizzas would you like?`, [
+        { text: '1', value: 'One' },
+        { text: '2', value: 'Two' },
+        { text: '3', value: 'Three' }
+      ]);
+    } else if (field === 'fulfillment') {
+      this.addAvatarMessage(`Would you like <strong>pickup</strong> or <strong>delivery</strong>?`, [
+        { text: 'Delivery', icon: 'truck', value: 'Delivery' },
+        { text: 'Pickup', icon: 'store', value: 'Pickup' }
+      ]);
+    } else if (field === 'payment') {
+      this.addAvatarMessage(`How would you like to pay?`, [
+        { text: 'Credit Card', icon: 'credit-card', value: 'Credit card' },
+        { text: 'Debit', icon: 'credit-card', value: 'Debit' },
+        { text: 'Apple Pay', icon: 'smartphone', value: 'Apple pay' },
+        { text: 'Cash', icon: 'banknote', value: 'Cash' }
+      ]);
+    }
+    this.notifyState();
+  }
+
+  finishEdit(detail) {
+    this.awaitingEdit = null;
+    this.avatar.setState('happy', 'Order Updated');
+    this.addAvatarMessage(`Got it! I've updated your ${detail}. Everything else is kept intact.`);
+    this.notifyState();
+    if (this.currentStep === 'CONFIRMATION' || this.isOrderComplete()) {
+      if (this.order.fulfillment === 'delivery' && !this.order.address) {
+        this.currentStep = 'ADDRESS';
+        this.addAvatarMessage(`What is your delivery address?`, [
+          { text: '123 Main Street', icon: 'map-pin', value: '123 Main Street' },
+          { text: '2000 Simcoe St N', icon: 'map-pin', value: '2000 Simcoe St N' }
+        ]);
+        return;
+      }
+      this.currentStep = 'CONFIRMATION';
+      setTimeout(() => this.showOrderConfirmationPrompt(), 400);
+    } else {
+      this.askNextMissingField();
+    }
+  }
+
+  applyEditValue(rawInput, text) {
+    const field = this.awaitingEdit;
+
+    if (this.isGenericChangeRequest(text) || text.includes('never mind') || text.includes('go back')) {
+      this.askWhatToChange();
+      return;
+    }
+
+    const switched = this.detectEditField(text);
+    const hasSpecificValue = this.menu.sizes.some(s => s.aliases.some(a => this.containsAlias(text, a)))
+      || this.menu.crusts.some(c => c.aliases.some(a => this.containsAlias(text, a)))
+      || this.menu.toppings.some(t => t.aliases.some(a => this.containsAlias(text, a)))
+      || this.menu.payments.some(p => p.aliases.some(a => this.containsAlias(text, a)))
+      || /\b(pickup|delivery|one|two|three|[1-9])\b/.test(text);
+    if (switched && switched !== field && !hasSpecificValue) {
+      this.promptEditField(switched);
+      return;
+    }
+
+    if (field === 'size') {
+      const matched = this.menu.sizes.find(s => s.aliases.some(alias => this.containsAlias(text, alias)));
+      if (matched) {
+        this.order.size = matched.id;
+        this.finishEdit(`size to <strong>${matched.label}</strong>`);
+        return;
+      }
+    } else if (field === 'crust') {
+      const matched = this.menu.crusts.find(c => c.aliases.some(alias => this.containsAlias(text, alias)));
+      if (matched) {
+        this.order.crust = matched.id;
+        this.finishEdit(`crust to <strong>${matched.label}</strong>`);
+        return;
+      }
+    } else if (field === 'toppings') {
+      if (text.includes('plain') || text.includes('cheese only') || text.includes('just cheese') || text.includes('none') || text.includes('no toppings')) {
+        this.order.toppings = ['cheese'];
+        this.finishEdit(`toppings to <strong>Plain Cheese</strong>`);
+        return;
+      }
+      const extracted = this.menu.toppings.filter(t => t.aliases.some(alias => this.containsAlias(text, alias))).map(t => t.id);
+      if (extracted.length > 0) {
+        this.order.toppings = extracted;
+        const labels = extracted.map(id => this.menu.toppings.find(t => t.id === id).label).join(' and ');
+        this.finishEdit(`toppings to <strong>${labels}</strong>`);
+        return;
+      }
+    } else if (field === 'quantity') {
+      const numWords = { one: 1, two: 2, three: 3, four: 4, '1': 1, '2': 2, '3': 3, '4': 4 };
+      for (const [w, q] of Object.entries(numWords)) {
+        if (new RegExp(`\\b${w}\\b`, 'i').test(text)) {
+          this.order.quantity = q;
+          this.finishEdit(`quantity to <strong>${q}</strong>`);
+          return;
+        }
+      }
+    } else if (field === 'fulfillment') {
+      if (text.includes('deliver')) {
+        this.order.fulfillment = 'delivery';
+        this.finishEdit(`order to <strong>Delivery</strong>`);
+        return;
+      }
+      if (text.includes('pickup') || text.includes('pick up') || text.includes('carryout')) {
+        this.order.fulfillment = 'pickup';
+        this.finishEdit(`order to <strong>Pickup</strong>`);
+        return;
+      }
+      if (this.order.fulfillment === 'delivery' && rawInput.trim().length > 5 && !this.detectEditField(text)) {
+        this.order.address = rawInput.trim();
+        this.finishEdit(`address to <strong>${this.order.address}</strong>`);
+        return;
+      }
+    } else if (field === 'payment') {
+      const matched = this.menu.payments.find(p => p.aliases.some(alias => this.containsAlias(text, alias)));
+      if (matched) {
+        this.order.paymentMethod = matched.id;
+        this.finishEdit(`payment to <strong>${matched.label}</strong>`);
+        return;
+      }
+    }
+
+    this.promptEditField(field);
+  }
+
   detectAndApplyCorrection(text) {
-    // Only trigger correction if explicit correction or modification intent is detected
-    const correctionKeywords = ['instead', 'actually', 'change', 'switch', 'make it', 'modify', 'remove', 'no more', 'without', 'replace', 'never mind', 'correction'];
-    const hasCorrectionIntent = correctionKeywords.some(kw => text.includes(kw));
+    const correctionKeywords = ['instead', 'actually', 'change', 'switch', 'make it', 'modify', 'remove', 'no more', 'without', 'replace', 'never mind', 'correction', 'edit'];
+    const hasCorrectionIntent = correctionKeywords.some(kw => this.containsAlias(text, kw));
     if (!hasCorrectionIntent) {
       return false;
+    }
+
+    if (this.isGenericChangeRequest(text)) {
+      this.askWhatToChange();
+      return true;
     }
 
     let corrected = false;
     let changeDetails = '';
 
-    // Check size correction
-    if (text.includes('size') || text.includes('small') || text.includes('medium') || text.includes('large')) {
-      for (const size of this.menu.sizes) {
-        if (size.aliases.some(alias => text.includes(alias))) {
-          this.order.size = size.id;
-          corrected = true;
-          changeDetails += `size to <strong>${size.label}</strong>, `;
-          break;
-        }
+    for (const size of this.menu.sizes) {
+      if (size.aliases.some(alias => this.containsAlias(text, alias))) {
+        this.order.size = size.id;
+        corrected = true;
+        changeDetails += `size to <strong>${size.label}</strong>, `;
+        break;
       }
     }
 
-    // Check crust correction
-    if (text.includes('crust') || text.includes('thin') || text.includes('deep dish') || text.includes('gluten free')) {
-      for (const crust of this.menu.crusts) {
-        if (crust.aliases.some(alias => text.includes(alias))) {
-          this.order.crust = crust.id;
-          corrected = true;
-          changeDetails += `crust to <strong>${crust.label}</strong>, `;
-          break;
-        }
+    for (const crust of this.menu.crusts) {
+      if (crust.aliases.some(alias => this.containsAlias(text, alias))) {
+        this.order.crust = crust.id;
+        corrected = true;
+        changeDetails += `crust to <strong>${crust.label}</strong>, `;
+        break;
       }
     }
 
-    // Check fulfillment correction
-    if (text.includes('change to pickup') || text.includes('make it pickup') || text.includes('actually pickup')) {
+    const wantsPickup = /\b(change to|switch to|make it|actually)\s+pickup\b/.test(text);
+    const wantsDelivery = /\b(change to|switch to|make it|actually)\s+delivery\b/.test(text) || text.includes('deliver instead');
+    if (wantsPickup && !wantsDelivery) {
       this.order.fulfillment = 'pickup';
       corrected = true;
       changeDetails += `order to <strong>Pickup</strong>, `;
-    } else if (text.includes('change to delivery') || text.includes('make it delivery') || text.includes('deliver instead')) {
+    } else if (wantsDelivery && !wantsPickup) {
       this.order.fulfillment = 'delivery';
       corrected = true;
       changeDetails += `order to <strong>Delivery</strong>, `;
     }
 
-    // Check topping additions or removals
     if (text.includes('remove') || text.includes('no more') || text.includes('without')) {
       for (const top of this.menu.toppings) {
-        if (top.aliases.some(alias => text.includes(alias))) {
+        if (top.aliases.some(alias => this.containsAlias(text, alias))) {
           this.order.toppings = this.order.toppings.filter(t => t !== top.id);
           corrected = true;
           changeDetails += `removed <strong>${top.label}</strong>, `;
         }
       }
-    } else if (text.includes('add') || text.includes('extra') || text.includes('change toppings')) {
-      for (const top of this.menu.toppings) {
-        if (top.aliases.some(alias => text.includes(alias))) {
-          if (!this.order.toppings.includes(top.id)) {
-            this.order.toppings.push(top.id);
-            corrected = true;
-            changeDetails += `added <strong>${top.label}</strong>, `;
+    } else {
+      const mentionedToppings = this.menu.toppings.filter(top => top.aliases.some(alias => this.containsAlias(text, alias)));
+      if (mentionedToppings.length > 0 && (text.includes('topping') || text.includes('add') || text.includes('extra'))) {
+        if (text.includes('change topping')) {
+          this.order.toppings = mentionedToppings.map(t => t.id);
+          corrected = true;
+          changeDetails += `toppings to <strong>${mentionedToppings.map(t => t.label).join(' and ')}</strong>, `;
+        } else {
+          for (const top of mentionedToppings) {
+            if (!this.order.toppings.includes(top.id)) {
+              this.order.toppings.push(top.id);
+              corrected = true;
+              changeDetails += `added <strong>${top.label}</strong>, `;
+            }
           }
         }
       }
     }
 
-    // Check quantity correction
-    if (text.includes('make it 1') || text.includes('make it 2') || text.includes('make it 3') || text.includes('quantity')) {
+    if (text.includes('quantity') || text.includes('how many')) {
       const match = text.match(/\b([1-9]|one|two|three|four)\b/);
       if (match) {
         const numMap = { 'one': 1, 'two': 2, 'three': 3, 'four': 4 };
@@ -546,32 +747,29 @@ class ConversationEngine {
       }
     }
 
-    // Check payment correction
-    if (text.includes('pay with') || text.includes('switch to debit') || text.includes('switch to credit') || text.includes('pay by')) {
-      for (const pay of this.menu.payments) {
-        if (pay.aliases.some(alias => text.includes(alias))) {
-          this.order.paymentMethod = pay.id;
-          corrected = true;
-          changeDetails += `payment to <strong>${pay.label}</strong>, `;
-          break;
-        }
+    for (const pay of this.menu.payments) {
+      if (pay.aliases.some(alias => this.containsAlias(text, alias)) && (text.includes('pay') || text.includes('payment') || text.includes('switch'))) {
+        this.order.paymentMethod = pay.id;
+        corrected = true;
+        changeDetails += `payment to <strong>${pay.label}</strong>, `;
+        break;
       }
     }
 
     if (corrected) {
       changeDetails = changeDetails.replace(/,\s*$/, '');
-      this.avatar.setState('happy', 'Order Updated');
-      this.addAvatarMessage(`Got it! I've updated your ${changeDetails}. Everything else is kept intact.`);
-      
-      // If we were already at confirmation or close to it, re-prompt confirmation or ask next missing field
-      if (this.currentStep === 'CONFIRMATION' || this.isOrderComplete()) {
-        setTimeout(() => {
-          this.showOrderConfirmationPrompt();
-        }, 500);
-      } else {
-        this.askNextMissingField();
-      }
-      this.notifyState();
+      this.finishEdit(changeDetails);
+      return true;
+    }
+
+    const field = this.detectEditField(text);
+    if (field) {
+      this.promptEditField(field);
+      return true;
+    }
+
+    if (this.currentStep === 'CONFIRMATION') {
+      this.askWhatToChange();
       return true;
     }
 
@@ -602,7 +800,7 @@ class ConversationEngine {
 
     // Size
     for (const size of this.menu.sizes) {
-      if (size.aliases.some(alias => text.includes(alias))) {
+      if (size.aliases.some(alias => this.containsAlias(text, alias))) {
         result.size = size.id;
         result.count++;
         break;
@@ -611,7 +809,7 @@ class ConversationEngine {
 
     // Crust
     for (const crust of this.menu.crusts) {
-      if (crust.aliases.some(alias => text.includes(alias))) {
+      if (crust.aliases.some(alias => this.containsAlias(text, alias))) {
         result.crust = crust.id;
         result.count++;
         break;
@@ -620,7 +818,7 @@ class ConversationEngine {
 
     // Toppings
     for (const top of this.menu.toppings) {
-      if (top.aliases.some(alias => text.includes(alias))) {
+      if (top.aliases.some(alias => this.containsAlias(text, alias))) {
         result.toppings.push(top.id);
       }
     }
@@ -638,7 +836,7 @@ class ConversationEngine {
 
     // Payment
     for (const pay of this.menu.payments) {
-      if (pay.aliases.some(alias => text.includes(alias))) {
+      if (pay.aliases.some(alias => this.containsAlias(text, alias))) {
         result.paymentMethod = pay.id;
         result.count++;
         break;
@@ -754,7 +952,14 @@ class ConversationEngine {
   }
 
   handleGlobalCommands(text) {
-    if (text.includes('restart') || text.includes('start over') || text.includes('reset')) {
+    if (
+      text.includes('start new') ||
+      text.includes('new order') ||
+      text.includes('order another') ||
+      text.includes('restart') ||
+      text.includes('start over') ||
+      text.includes('reset')
+    ) {
       this.start();
       return true;
     }

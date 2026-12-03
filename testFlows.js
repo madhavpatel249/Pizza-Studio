@@ -137,6 +137,24 @@ assert(engine4.order.size === 'medium', '4.1 Size successfully updated to medium
 assert(engine4.order.fulfillment === 'pickup', '4.2 Fulfillment updated to pickup');
 assert(engine4.order.toppings.includes('pepperoni') && engine4.order.toppings.includes('olives'), '4.3 Toppings preserved without clearing!');
 
+console.log('\nRunning Test Case 4b: Change Something at confirmation');
+const engine4b = new ConversationEngine({ avatar: avatarMock, speechService: speechMock });
+engine4b.start();
+engine4b.handleInput('Pickup');
+engine4b.handleInput('Large');
+engine4b.handleInput('Hand-Tossed');
+engine4b.handleInput('Pepperoni');
+engine4b.handleInput('One');
+engine4b.handleInput('Cash');
+const crustBefore = engine4b.order.crust;
+engine4b.handleInput('I want to change something');
+assert(engine4b.order.crust === crustBefore, '4b.1 Change Something does not silently switch crust to thin');
+assert(engine4b.awaitingEdit === null, '4b.2 Chef asks what to change instead of guessing');
+engine4b.handleInput('change the crust');
+assert(engine4b.awaitingEdit === 'crust', '4b.3 Chef waits for the new crust');
+engine4b.handleInput('Deep Dish');
+assert(engine4b.order.crust === 'deep-dish', '4b.4 Crust updates to the value the user chose');
+
 // -------------------------------------------------------------
 // Test Case 6: Multi-Entity Fast Track
 // -------------------------------------------------------------

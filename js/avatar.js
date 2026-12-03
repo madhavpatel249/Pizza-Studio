@@ -6,7 +6,13 @@ class ChefAvatar {
   constructor(containerId) {
     this.container = document.getElementById(containerId);
     this.state = 'idle'; // 'idle', 'listening', 'processing', 'speaking', 'confused', 'happy'
-    this.speakInterval = null;
+    this.speakTimer = null;
+    this.smilePath = 'M106 172 Q120 185 134 172';
+    this.reactionHoldMs = 2600;
+    this.holdUntil = 0;
+    this.holdTimer = null;
+    this.heldState = null;
+    this.heldLabel = null;
     this.init();
   }
 
@@ -20,7 +26,6 @@ class ChefAvatar {
 
   renderSVG() {
     this.container.innerHTML = `
-      <div class="avatar-halo" id="avatarHalo"></div>
       <svg class="avatar-svg" id="chefSvg" viewBox="20 22 200 225" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <radialGradient id="faceShade" cx="50%" cy="45%" r="55%">
@@ -60,8 +65,8 @@ class ChefAvatar {
           <ellipse cx="120" cy="150" rx="54" ry="50" fill="url(#faceShade)" />
 
           <!-- Rosy Cheeks -->
-          <ellipse cx="85" cy="162" rx="10" ry="6" fill="#ff7675" opacity="0.4" />
-          <ellipse cx="155" cy="162" rx="10" ry="6" fill="#ff7675" opacity="0.4" />
+          <ellipse id="leftCheek" cx="85" cy="162" rx="10" ry="6" fill="#ff7675" opacity="0.4" />
+          <ellipse id="rightCheek" cx="155" cy="162" rx="10" ry="6" fill="#ff7675" opacity="0.4" />
 
           <!-- Eyebrows -->
           <g id="eyebrows">
@@ -72,9 +77,9 @@ class ChefAvatar {
           <!-- Eyes -->
           <g id="eyes">
             <ellipse class="chef-eye" id="leftEye" cx="95" cy="138" rx="7" ry="8" fill="#2d3436" />
-            <circle cx="97" cy="135" r="2.5" fill="#ffffff" />
+            <circle class="chef-eye-shine" id="leftShine" cx="97" cy="135" r="2.5" fill="#ffffff" />
             <ellipse class="chef-eye" id="rightEye" cx="145" cy="138" rx="7" ry="8" fill="#2d3436" />
-            <circle cx="147" cy="135" r="2.5" fill="#ffffff" />
+            <circle class="chef-eye-shine" id="rightShine" cx="147" cy="135" r="2.5" fill="#ffffff" />
           </g>
 
           <!-- Nose -->
@@ -118,70 +123,291 @@ class ChefAvatar {
     this.leftEyebrow = document.getElementById('leftEyebrow');
     this.rightEyebrow = document.getElementById('rightEyebrow');
     this.thumbsUp = document.getElementById('chefThumbsUp');
+    this.leftEye = document.getElementById('leftEye');
+    this.rightEye = document.getElementById('rightEye');
+    this.leftShine = document.getElementById('leftShine');
+    this.rightShine = document.getElementById('rightShine');
+    this.leftCheek = document.getElementById('leftCheek');
+    this.rightCheek = document.getElementById('rightCheek');
+    this.headGroup = document.getElementById('chefHeadGroup');
   }
 
-  setState(newState, customLabel = null) {
+  applyFace({
+    leftBrow,
+    rightBrow,
+    mouth,
+    eyeRx = 7,
+    eyeRy = 8,
+    shineDx = 2,
+    shineDy = -3,
+    cheek = 0.4
+  }) {
+    this.leftEyebrow.setAttribute('d', leftBrow);
+    this.rightEyebrow.setAttribute('d', rightBrow);
+    this.mouth.setAttribute('d', mouth);
+    this.leftEye.setAttribute('rx', eyeRx);
+    this.leftEye.setAttribute('ry', eyeRy);
+    this.rightEye.setAttribute('rx', eyeRx);
+    this.rightEye.setAttribute('ry', eyeRy);
+    this.leftShine.setAttribute('cx', 95 + shineDx);
+    this.leftShine.setAttribute('cy', 138 + shineDy);
+    this.rightShine.setAttribute('cx', 145 + shineDx);
+    this.rightShine.setAttribute('cy', 138 + shineDy);
+    this.leftCheek.setAttribute('opacity', cheek);
+    this.rightCheek.setAttribute('opacity', cheek);
+  }
+
+  stopTalking() {
+    if (this.speakTimer) {
+      clearTimeout(this.speakTimer);
+      this.speakTimer = null;
+    }
+    if (this.mouth) {
+      this.mouth.setAttribute('d', this.smilePath);
+    }
+  }
+
+  startTalking() {
+    this.stopTalking();
+    const visemes = [
+      this.smilePath,
+      'M107 173 Q120 188 133 173',
+      'M105 172 Q120 196 135 172',
+      'M108 174 Q120 192 132 174 Q120 184 108 174',
+      'M106 173 Q120 190 134 173',
+      this.smilePath
+    ];
+    const step = () => {
+      if (this.state !== 'speaking' || !this.mouth) return;
+      this.mouth.setAttribute('d', visemes[Math.floor(Math.random() * visemes.length)]);
+      this.speakTimer = setTimeout(step, 140 + Math.random() * 120);
+    };
+    step();
+  }
+
+  isHoldReaction(state) {
+    return state === 'listening' || state === 'processing' || state === 'confused' || state === 'happy';
+  }
+
+  clearHoldTimer() {
+    if (this.holdTimer) {
+      clearTimeout(this.holdTimer);
+      this.holdTimer = null;
+    }
+  }
+
+  armReactionHold(state, label) {
+    this.heldState = state;
+    this.heldLabel = label;
+    this.holdUntil = Date.now() + this.reactionHoldMs;
+    this.clearHoldTimer();
+    this.holdTimer = setTimeout(() => {
+      this.holdTimer = null;
+      this.heldState = null;
+      this.heldLabel = null;
+      const stage = document.querySelector('.avatar-stage-container');
+      if (this.state === 'speaking') {
+        if (stage) {
+          stage.classList.remove('is-listening', 'is-processing', 'is-confused', 'is-happy');
+        }
+        return;
+      }
+      if (this.isHoldReaction(this.state)) {
+        this.paintState('idle', 'Your turn');
+      }
+    }, this.reactionHoldMs);
+  }
+
+  setState(newState, customLabel = null, options = {}) {
+    if (options.force) {
+      this.clearHoldTimer();
+      this.heldState = null;
+      this.heldLabel = null;
+      this.holdUntil = 0;
+      this.paintState(newState, customLabel);
+      return;
+    }
+
+    if (newState === 'idle') {
+      const remaining = this.holdUntil - Date.now();
+      if (this.heldState && remaining > 60) {
+        if (this.state === 'speaking' || !this.isHoldReaction(this.state)) {
+          this.paintState(this.heldState, this.heldLabel);
+        }
+        this.clearHoldTimer();
+        this.holdTimer = setTimeout(() => {
+          this.holdTimer = null;
+          this.heldState = null;
+          this.heldLabel = null;
+          this.paintState('idle', customLabel || 'Your turn');
+        }, remaining);
+        return;
+      }
+      this.clearHoldTimer();
+      this.heldState = null;
+      this.paintState('idle', customLabel);
+      return;
+    }
+
+    if (newState === 'speaking') {
+      this.paintSpeaking(customLabel);
+      return;
+    }
+
+    if (this.isHoldReaction(newState)) {
+      this.armReactionHold(newState, customLabel);
+    } else {
+      this.clearHoldTimer();
+      this.heldState = null;
+    }
+
+    this.paintState(newState, customLabel);
+  }
+
+  paintSpeaking(customLabel = null) {
+    const stage = document.querySelector('.avatar-stage-container');
+    if (!stage) return;
+
+    const keepReaction = this.heldState && Date.now() < this.holdUntil;
+    this.state = 'speaking';
+    this.stopTalking();
+    stage.classList.remove('is-listening', 'is-processing', 'is-speaking', 'is-confused', 'is-happy');
+    stage.classList.add('is-speaking');
+    if (keepReaction) {
+      stage.classList.add(`is-${this.heldState}`);
+    } else {
+      this.applyFace({
+        leftBrow: 'M82 120 Q95 114 108 120',
+        rightBrow: 'M132 120 Q145 114 158 120',
+        mouth: this.smilePath,
+        eyeRx: 7,
+        eyeRy: 8,
+        shineDx: 2,
+        shineDy: -3,
+        cheek: 0.5
+      });
+    }
+    this.statusBadge.className = 'status-pill-badge status-speaking';
+    this.statusText.textContent = customLabel || 'Talking';
+    this.startTalking();
+  }
+
+  paintState(newState, customLabel = null) {
     this.state = newState;
     const stage = document.querySelector('.avatar-stage-container');
     if (!stage) return;
 
-    // Reset classes
+    this.stopTalking();
+
     stage.classList.remove('is-listening', 'is-processing', 'is-speaking', 'is-confused', 'is-happy');
     this.statusBadge.className = 'status-pill-badge';
     this.thumbsUp.style.display = 'none';
 
-    // Reset facial geometry
-    this.leftEyebrow.setAttribute('d', 'M82 122 Q95 116 108 122');
-    this.rightEyebrow.setAttribute('d', 'M132 122 Q145 116 158 122');
-    this.mouth.setAttribute('d', 'M106 172 Q120 185 134 172');
+    const friendlySmile = this.smilePath;
+    const closedAttentive = 'M108 176 Q120 179 132 176';
+    const thinkingMouth = 'M110 176 Q120 178 130 176';
+    const confusedMouth = 'M110 176 Q116 170 122 176 Q128 182 134 176';
+    const happyGrin = 'M100 170 Q120 198 140 170 Z';
 
     switch (newState) {
       case 'listening':
         stage.classList.add('is-listening');
         this.statusBadge.classList.add('status-listening');
-        this.statusText.textContent = customLabel || 'Listening...';
-        // Attentive wide eyebrows
-        this.leftEyebrow.setAttribute('d', 'M82 118 Q95 110 108 118');
-        this.rightEyebrow.setAttribute('d', 'M132 118 Q145 110 158 118');
+        this.statusText.textContent = customLabel || 'Listening';
+        this.applyFace({
+          leftBrow: 'M80 118 Q95 108 110 118',
+          rightBrow: 'M130 118 Q145 108 160 118',
+          mouth: closedAttentive,
+          eyeRx: 8,
+          eyeRy: 9,
+          shineDx: 2.5,
+          shineDy: -3.5,
+          cheek: 0.55
+        });
         break;
 
       case 'processing':
         stage.classList.add('is-processing');
         this.statusBadge.classList.add('status-processing');
-        this.statusText.textContent = customLabel || 'Thinking...';
-        // Thinking tilted brows
-        this.leftEyebrow.setAttribute('d', 'M82 126 Q95 120 108 122');
-        this.rightEyebrow.setAttribute('d', 'M132 116 Q145 110 158 120');
+        this.statusText.textContent = customLabel || 'Thinking';
+        this.applyFace({
+          leftBrow: 'M82 128 Q95 122 108 124',
+          rightBrow: 'M132 114 Q145 106 158 118',
+          mouth: thinkingMouth,
+          eyeRx: 6.5,
+          eyeRy: 7,
+          shineDx: 3.5,
+          shineDy: -2,
+          cheek: 0.3
+        });
         break;
 
       case 'speaking':
         stage.classList.add('is-speaking');
         this.statusBadge.classList.add('status-speaking');
-        this.statusText.textContent = customLabel || 'Speaking...';
+        this.statusText.textContent = customLabel || 'Talking';
+        this.applyFace({
+          leftBrow: 'M82 120 Q95 114 108 120',
+          rightBrow: 'M132 120 Q145 114 158 120',
+          mouth: friendlySmile,
+          eyeRx: 7,
+          eyeRy: 8,
+          shineDx: 2,
+          shineDy: -3,
+          cheek: 0.5
+        });
+        this.startTalking();
         break;
 
       case 'confused':
+        stage.classList.add('is-confused');
         this.statusBadge.classList.add('status-processing');
-        this.statusText.textContent = customLabel || 'Need Clarification';
-        // One eyebrow raised high
-        this.leftEyebrow.setAttribute('d', 'M82 128 Q95 124 108 126');
-        this.rightEyebrow.setAttribute('d', 'M132 112 Q145 104 158 114');
-        this.mouth.setAttribute('d', 'M112 174 Q120 166 128 174'); // slight 'o' mouth
+        this.statusText.textContent = customLabel || 'Hmm?';
+        this.applyFace({
+          leftBrow: 'M82 130 Q95 126 108 128',
+          rightBrow: 'M132 108 Q145 100 160 112',
+          mouth: confusedMouth,
+          eyeRx: 7.5,
+          eyeRy: 8.5,
+          shineDx: 1,
+          shineDy: -2,
+          cheek: 0.25
+        });
         break;
 
       case 'happy':
         stage.classList.add('is-happy');
         this.statusBadge.classList.add('status-ready');
-        this.statusText.textContent = customLabel || 'Order Confirmed!';
+        this.statusText.textContent = customLabel || 'All set!';
         this.thumbsUp.style.display = 'block';
-        this.mouth.setAttribute('d', 'M102 170 Q120 196 138 170 Z'); // wide celebratory grin
+        this.applyFace({
+          leftBrow: 'M82 118 Q95 112 108 118',
+          rightBrow: 'M132 118 Q145 112 158 118',
+          mouth: happyGrin,
+          eyeRx: 7,
+          eyeRy: 6.5,
+          shineDx: 2,
+          shineDy: -3.5,
+          cheek: 0.75
+        });
         break;
 
       case 'idle':
-      default:
+      default: {
         this.statusBadge.classList.add('status-ready');
-        this.statusText.textContent = customLabel || 'Ready & Waiting';
+        this.statusText.textContent = customLabel || 'Your turn';
+        this.applyFace({
+          leftBrow: 'M82 122 Q95 116 108 122',
+          rightBrow: 'M132 122 Q145 116 158 122',
+          mouth: friendlySmile,
+          eyeRx: 7,
+          eyeRy: 8,
+          shineDx: 2,
+          shineDy: -3,
+          cheek: 0.4
+        });
         break;
+      }
     }
   }
 

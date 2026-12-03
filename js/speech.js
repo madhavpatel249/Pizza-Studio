@@ -114,7 +114,7 @@ class SpeechService {
     this.recognition.onstart = () => {
       this.isListening = true;
       if (this.avatar) {
-        this.avatar.setState('listening', 'Listening to you...');
+        this.avatar.setState('listening', 'Listening');
       }
       this.updateMicUI(true);
     };
@@ -218,14 +218,14 @@ class SpeechService {
 
       utterance.onstart = () => {
         if (this.avatar) {
-          this.avatar.setState('speaking', 'The Chef is speaking...');
+          this.avatar.setState('speaking', 'Talking');
           this.avatar.setCaption(cleanText);
         }
       };
 
       utterance.onend = () => {
         if (this.avatar && this.avatar.state === 'speaking') {
-          this.avatar.setState('idle', 'Ready for your reply');
+          this.avatar.setState('idle', 'Your turn');
         }
         if (onComplete) onComplete();
       };
