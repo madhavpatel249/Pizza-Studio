@@ -3,563 +3,1288 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pizza Studio - Final UX Project Presentation | SOFE4850</title>
+  <title>Pizza Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --primary: #c23616;
-      --secondary: #e1b12c;
-      --dark: #1e272e;
-      --gray-light: #f5f6fa;
-      --white: #ffffff;
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      --slide-scale: 1;
+      font-size: calc(16px * var(--slide-scale));
+      height: 100%;
+    }
     body {
-      font-family: 'Inter', sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      height: 100%;
+      background: #3a1f18;
+      font-family: "IBM Plex Sans", sans-serif;
+      color: #22150f;
       overflow: hidden;
     }
-    .slide-container {
-      flex: 1;
+    .deck { height: 100%; display: grid; place-items: center; }
+    .slide {
+      display: none;
+      width: 80rem;
+      height: 45rem;
+      background: #f4ead8;
+      border-radius: 0.25rem;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 1.5rem 3.75rem rgba(0,0,0,.4);
+    }
+    .slide.on { display: grid; }
+    h1, h2 {
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+    }
+    h1 { font-size: 4.6rem; }
+    h2 { font-size: 2.65rem; }
+    .lead { font-size: 1.2rem; line-height: 1.4; max-width: 34rem; }
+    .names { font-size: 0.95rem; color: #5c4c40; margin-top: 0.35rem; }
+    .nav {
+      position: fixed; bottom: 0.9rem; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 0.45rem; z-index: 4;
+    }
+    .nav button {
+      width: 0.5rem; height: 0.5rem; border: 0; border-radius: 99px;
+      background: #8a5a48; cursor: pointer;
+    }
+    .nav button.on { background: #f4ead8; width: 1.375rem; }
+    .fs-btn {
+      position: fixed;
+      bottom: 0.9rem;
+      right: 1.125rem;
+      z-index: 6;
+      background: #f4ead8;
+      color: #22150f;
+      border: 0;
+      font: 600 0.85rem "IBM Plex Sans", sans-serif;
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.375rem;
+      cursor: pointer;
+    }
+    .fs-btn:hover { background: #fff; }
+    :fullscreen .slide,
+    html:fullscreen .slide,
+    html:-webkit-full-screen .slide {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    /* 1: poster */
+    .s1 { grid-template-columns: 0.95fr 1.05fr; align-items: stretch; }
+    .chef-panel {
+      background: #c42b12;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2.5rem;
+      overflow: hidden;
+      padding: 0;
     }
-    .slide-card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 20px;
-      width: 100%;
-      max-width: 1100px;
-      height: 620px;
-      padding: 3rem;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-      position: relative;
-      animation: fadeIn 0.4s ease-out;
-    }
-    .slide-card.active {
+    .chef-frame {
+      width: min(52%, 17.5rem);
+      aspect-ratio: 1;
+      border-radius: 1.5rem;
+      background: #fef2ef;
+      border: 0.1875rem solid rgba(255,255,255,0.7);
+      overflow: hidden;
       display: flex;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .slide-header {
-      border-bottom: 2px solid #334155;
-      padding-bottom: 1rem;
-      display: flex;
-      justify-content: space-between;
       align-items: flex-end;
+      justify-content: center;
+      box-shadow: 0 0.75rem 2rem rgba(0,0,0,0.18);
     }
-    .slide-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: 2.2rem;
-      color: #ffffff;
-      font-weight: 800;
+    .chef-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
-    .slide-badge {
-      background: var(--primary);
-      color: #fff;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
+    #introEyes { transform-box: fill-box; transform-origin: center; }
+    #introChef.is-looking #introEyes {
+      animation: introGlance 3s ease-in-out;
     }
-    .slide-body {
-      flex: 1;
-      padding: 1.75rem 0;
-      font-size: 1.15rem;
-      line-height: 1.6;
-      color: #cbd5e1;
-      overflow-y: auto;
+    @keyframes introGlance {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      78% { transform: translateX(-5px); }
     }
-    .slide-footer {
-      border-top: 1px solid #334155;
-      padding-top: 1rem;
+    .copy {
+      padding: 3.2rem 3.2rem 3rem 3rem;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9rem;
-      color: #64748b;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.1rem;
     }
-    .nav-bar {
-      background: #0f172a;
-      border-top: 1px solid #1e293b;
-      padding: 1rem 2.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .stub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #c42b12;
     }
-    .btn-slide-nav {
-      background: #334155;
-      color: #fff;
-      border: none;
-      padding: 0.6rem 1.4rem;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    .btn-slide-nav:hover {
-      background: var(--primary);
-    }
-    .btn-slide-nav:disabled {
-      background: #1e293b;
-      color: #475569;
-      cursor: not-allowed;
-    }
-    .slide-counter {
-      font-weight: 700;
-      font-size: 1.1rem;
-      color: #94a3b8;
-    }
-    .grid-2 {
+
+    /* 2 */
+    .pad { padding: 2.8rem 3.2rem; display: flex; flex-direction: column; gap: 1rem; height: 100%; }
+    .pad .conv-fill,
+    .pad .err-fill { flex: 1; min-height: 0; }
+    .pad .checks {
+      flex: 1 1 auto;
+      min-height: 0;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2rem;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.1rem;
+      width: 100%;
+      align-items: stretch;
+      align-self: stretch;
+      grid-auto-rows: minmax(0, 1fr);
     }
-    .feature-card {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 1.25rem;
+    .check {
+      background: #fffaf2;
+      border: 1px solid #e2d3bc;
+      border-top: 8px solid #c42b12;
+      padding: 1.3rem 1.2rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
     }
-    .feature-card h4 {
-      color: var(--secondary);
-      margin-bottom: 0.5rem;
-      font-size: 1.2rem;
+    .check h3 {
+      font-family: Fraunces, serif;
+      font-size: 1.45rem;
+      margin-bottom: 0.35rem;
+      min-height: 1.45rem;
+      line-height: 1;
     }
-    ul { margin-left: 1.5rem; }
-    li { margin-bottom: 0.45rem; }
-    .btn-launch {
-      background: #22c55e;
-      color: #000;
+    .check p {
+      color: #5c4c40;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      min-height: 2.66rem;
+    }
+    .mock {
+      --mock-h: 18rem;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: var(--mock-h);
+      height: var(--mock-h);
+      max-height: 100%;
+      margin-top: 0.75rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Live product UI clones (tokens from css/style.css + css/components.css) */
+    .app-ui {
+      --bg-page: #faf9f7;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f4f2ee;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --accent: #d9381e;
+      --accent-soft: #fef2ef;
+      --success: #16a34a;
+      --listening: #0891b2;
+      --listening-soft: #ecfeff;
+      --border: #e6e2dc;
+      --border-strong: #d4cec5;
+      --radius-sm: 0.5rem;
+      --radius-md: 0.875rem;
+      --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: Outfit, Inter, sans-serif;
+      --text-scale: 1;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      box-shadow: 0 6px 24px rgba(24, 24, 27, 0.06);
+      overflow: hidden;
+      flex: 1 1 auto;
+      height: 100%;
+      min-height: 100%;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+    .app-ui .lucide {
+      width: 0.94rem;
+      height: 0.94rem;
+      flex-shrink: 0;
+    }
+
+    .quick-chips-container {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.45rem;
+      min-height: 2.15rem;
+      height: 2.15rem;
+      flex-shrink: 0;
+      align-items: center;
+    }
+    .chip-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 0.38rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: default;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .chip-btn.is-picked {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .user-demo {
+      padding: 0.85rem 0.9rem;
+      justify-content: flex-start;
+      gap: 0.65rem;
+    }
+    .user-demo .avatar-name {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      flex-shrink: 0;
+      min-height: 1rem;
+    }
+    .user-demo .avatar-caption-bubble {
+      position: relative;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px 12px 12px 4px;
+      padding: 0.5rem 0.75rem;
+      flex-shrink: 0;
+      height: 3.9rem;
+      min-height: 3.9rem;
+      max-height: 3.9rem;
+      overflow: hidden;
+    }
+    .user-demo .avatar-caption-bubble::before {
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: 12px;
+      width: 10px;
+      height: 10px;
+      background: var(--bg-subtle);
+      border-left: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transform: rotate(45deg);
+    }
+    .user-demo .avatar-caption-line {
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      line-height: 1.4;
+      margin: 0;
+    }
+    .input-demo {
+      position: relative;
+      padding: 0.75rem 0.85rem;
+      justify-content: flex-start;
+      gap: 0.55rem;
+    }
+    .input-demo .avatar-caption-bubble {
+      position: relative;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px 12px 12px 4px;
+      padding: 0.5rem 0.75rem;
+      flex-shrink: 0;
+      min-height: 2.55rem;
+      height: 2.55rem;
+      overflow: hidden;
+    }
+    .input-demo .avatar-caption-line {
+      font-size: 0.78rem;
+      line-height: 1.4;
+      margin: 0;
+    }
+    .input-demo .input-dock {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      flex-shrink: 0;
+    }
+    .speech-heard-box {
+      position: absolute;
+      left: 0.85rem;
+      right: 0.85rem;
+      bottom: 6.35rem;
+      background: var(--listening-soft);
+      border: 1px solid #a5f3fc;
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.65rem;
+      font-size: 0.72rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 2;
+    }
+    .speech-heard-box.on {
+      display: flex;
+    }
+    .speech-heard-box .heard-text { color: #0e7490; font-style: italic; }
+    .chat-input-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.4rem;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-full);
+      padding: 0.28rem 0.32rem 0.28rem 0.75rem;
+      min-height: 2.55rem;
+      height: 2.55rem;
+      flex-shrink: 0;
+    }
+    .chat-text-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.72rem;
+      color: var(--text-primary);
+      min-height: 1.2rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-text-input.is-placeholder { color: var(--text-muted); }
+    .mic-action-btn, .btn-send {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      border: none;
+      cursor: default;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mic-action-btn {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .mic-action-btn.active-listening {
+      background: var(--listening);
+      color: #fff;
+      border-color: var(--listening);
+      animation: appMicPulse 1.1s infinite ease-out;
+    }
+    .btn-send { background: var(--accent); color: #fff; }
+    @keyframes appMicPulse {
+      0% { box-shadow: 0 0 0 0 rgba(8, 145, 178, 0.45); }
+      75% { box-shadow: 0 0 0 10px rgba(8, 145, 178, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(8, 145, 178, 0); }
+    }
+
+    .feedback-demo { min-height: 0; overflow: hidden; }
+    .order-stepper {
+      display: flex;
+      align-items: center;
+      padding: 0.55rem 0.55rem;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      gap: 0;
+      overflow: hidden;
+      flex-shrink: 0;
+      height: 2.55rem;
+      min-height: 2.55rem;
+    }
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.22rem;
+      font-size: 0.55rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0.12rem 0.22rem;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+      flex-shrink: 1;
+      min-width: 0;
+      transition: color 0.25s ease, background 0.25s ease;
+    }
+    .step-pill .step-num {
+      width: 1.25rem;
+      height: 1.25rem;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--border);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+    }
+    .step-pill.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+    .step-pill.active .step-num {
+      background: var(--accent);
+      color: #ffffff;
+      animation: stepPop 0.45s ease;
+    }
+    .step-pill.done { color: var(--success); }
+    .step-pill.done .step-num {
+      background: var(--success);
+      color: #ffffff;
+    }
+    .step-connector {
+      flex: 1;
+      min-width: 0.4rem;
+      height: 3px;
+      margin: 0 0.12rem;
+      border-radius: var(--radius-full);
+      background: var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .step-connector-fill {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--success) 100%);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .step-connector.is-filling .step-connector-fill { background: var(--accent); }
+    .step-connector.is-filled .step-connector-fill {
+      transform: scaleX(1);
+      background: var(--success);
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease 0.45s;
+    }
+    @keyframes stepPop {
+      0% { transform: scale(0.8); }
+      60% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+    .feedback-body {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 0.45rem;
+      padding: 0.55rem 0.65rem 0.65rem;
+      align-items: center;
+      min-height: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+    .pizza-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 6.6rem;
+      height: 6.6rem;
+    }
+    .pizza-canvas-wrapper {
+      width: 6.6rem;
+      height: 6.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pizza-plate {
+      width: 6.5rem;
+      height: 6.5rem;
+      border-radius: 50%;
+      background: #e2c097;
+      box-shadow: 0 6px 16px rgba(24, 24, 27, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s ease;
+    }
+    .pizza-crust {
+      width: 5.8rem;
+      height: 5.8rem;
+      border-radius: 50%;
+      background: #eab08e;
+      border: 0.32rem solid #b57245;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-width 0.25s ease, border-color 0.25s ease;
+    }
+    .pizza-sauce {
+      width: 4.85rem;
+      height: 4.85rem;
+      border-radius: 50%;
+      background: #d63031;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pizza-cheese {
+      width: 4.4rem;
+      height: 4.4rem;
+      border-radius: 50%;
+      background: #f9ca24;
+      box-shadow: inset 0 0 8px #f0932b;
+      position: relative;
+    }
+    .topping-element {
+      position: absolute;
+      pointer-events: none;
+    }
+    .topping-pepperoni {
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 50%;
+      background: #b71540;
+      border: 1.5px solid #83102c;
+    }
+    .ticket-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      min-width: 0;
+      min-height: 7.4rem;
+    }
+    .ticket-item-row,
+    .ticket-pricing-row {
+      min-height: 1.05rem;
+    }
+    .summary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+    .summary-header h4 {
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .order-pill-type {
+      font-size: 0.55rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--radius-full);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .order-pill-type.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .ticket-item-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      gap: 0.35rem;
+    }
+    .ticket-item-label { color: var(--text-muted); }
+    .ticket-item-val { font-weight: 600; text-align: right; }
+    .ticket-pricing-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+    }
+    .ticket-pricing-row.total-row {
+      font-size: 0.82rem;
       font-weight: 800;
-      padding: 0.75rem 1.5rem;
-      border-radius: 10px;
-      text-decoration: none;
-      display: inline-block;
-      margin-top: 1rem;
+      color: var(--text-primary);
+      margin-top: 0.15rem;
+      padding-top: 0.28rem;
+      border-top: 1px dashed var(--border-strong);
     }
-    .btn-launch:hover { background: #16a34a; }
+
+    /* 3 */
+    .conv-fill {
+      display: grid;
+      grid-template-rows: 1.1fr 0.9fr;
+      gap: 1.2rem;
+      min-height: 0;
+    }
+    .path {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 100%;
+      background: #fffaf2;
+      border: 1px solid #dcc9ae;
+    }
+    .path div {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1.6rem 1rem;
+      text-align: center;
+      border-right: 1px dashed #c42b12;
+      font-family: Fraunces, serif;
+      font-size: 1.7rem;
+    }
+    .path div:last-child { border-right: 0; background: #c42b12; color: #fffaf2; }
+    .path small { display: block; font-family: "IBM Plex Sans", sans-serif; font-size: 0.95rem; margin-top: 0.45rem; opacity: 0.75; font-weight: 400; }
+    .branches {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+      height: 100%;
+    }
+    .branches article {
+      background: #fffaf2;
+      border: 1px solid #e2d3bc;
+      padding: 1.3rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .branches h3 { font-family: Fraunces, serif; font-size: 1.35rem; margin-bottom: 0.35rem; }
+    .branches p { color: #5c4c40; }
+
+    /* 4 */
+    .s4 { grid-template-columns: 1.15fr 0.85fr; }
+    .stage {
+      background: #f4ead8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 1.5rem;
+    }
+    .demo-frame { width: min(72%, 18.75rem); }
+    .bubble {
+      position: relative;
+      background: #fffaf2;
+      color: #22150f;
+      font-family: Fraunces, serif;
+      font-size: 1.4rem;
+      padding: 0.55rem 1.1rem;
+      border-radius: 18px;
+      min-width: 9rem;
+      text-align: center;
+      border: 1px solid #e2d3bc;
+    }
+    .bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      transform: translateX(-50%);
+      border: 8px solid transparent;
+      border-top-color: #e2d3bc;
+    }
+    #demoChef { width: 100%; height: 100%; margin: 0; }
+    .expr-list { display: grid; gap: 0.55rem; margin-top: 1.3rem; }
+    .expr-list span {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 500;
+      color: #8a7364;
+    }
+    .expr-list span.on { color: #22150f; font-weight: 600; }
+    .expr-list i {
+      width: 10px; height: 10px; border-radius: 99px; background: #dcc9ae;
+    }
+    .expr-list span.on i { background: #c42b12; }
+
+    /* 5 */
+    .err-fill {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: 1rem;
+      min-height: 0;
+    }
+    .stamps {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+      height: 100%;
+    }
+    .stamp {
+      border: 2px solid #c42b12;
+      padding: 1.5rem 1.2rem;
+      background: #fffaf2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .stamp h3 {
+      font-family: Fraunces, serif;
+      font-size: 1.5rem;
+      color: #c42b12;
+      margin-bottom: 0.5rem;
+    }
+    .note {
+      margin-top: 0.4rem;
+      padding: 0.85rem 1rem;
+      background: #22150f;
+      color: #f4ead8;
+      font-size: 0.98rem;
+    }
+
+    /* 6 */
+    .s6 {
+      background: #c42b12;
+      color: #fffaf2;
+      place-items: center;
+      text-align: center;
+    }
+    .s6 .lead { color: #f8d7cf; }
+    .s6 a {
+      display: inline-block;
+      margin-top: 1.4rem;
+      color: #c42b12;
+      background: #fffaf2;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.25rem;
+      padding: 0.9rem 1.4rem;
+    }
+    .s6 a:hover { background: #fff; }
   </style>
 </head>
 <body>
-
-  <div class="slide-container">
-
-    <!-- SLIDE 1: Title -->
-    <div class="slide-card active" id="slide-1">
-      <div class="slide-header">
-        <h1 class="slide-title">🍕 Pizza Studio Conversational Assistant</h1>
-        <span class="slide-badge">Deliverable B | Final Presentation</span>
-      </div>
-      <div class="slide-body" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
-        <h2 style="font-size: 2.2rem; color: #f8fafc; margin-bottom: 1rem;">
-          Designing a Voice &amp; Text-Interactive Website Avatar
-        </h2>
-        <p style="font-size: 1.25rem; color: #94a3b8; margin-bottom: 2rem;">
-          Course: <strong>SOFE4850 - User Experience Engineering</strong> | Ontario Tech University
-        </p>
-        <div style="background: #0f172a; padding: 1.25rem 2.5rem; border-radius: 14px; border: 1px solid #334155;">
-          <p style="font-weight: 700; color: #38bdf8; margin-bottom: 0.5rem;">Presented By Team Members:</p>
-          <p><strong>Madhav Patel</strong> (Student ID: 100820184)</p>
-          <p><strong>Juan Pablo Del Rio</strong></p>
-          <p><strong>Edgar Aguilar Guerrero</strong></p>
+  <div class="deck">
+    <section class="slide s1 on">
+      <div class="chef-panel">
+        <div class="chef-frame">
+        <svg id="introChef" viewBox="20 22 200 225" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="faceShade" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#ffeaa7" />
+              <stop offset="100%" stop-color="#fab1a0" />
+            </radialGradient>
+            <linearGradient id="hatShade" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#dfe6e9" />
+            </linearGradient>
+          </defs>
+          <path d="M52 214 L188 214 L204 278 L36 278 Z" fill="#ffffff" stroke="#b2bec3" stroke-width="2" />
+          <ellipse cx="120" cy="198" rx="26" ry="20" fill="#fab1a0" />
+          <path d="M88 190 L152 190 L138 222 L120 232 L102 222 Z" fill="#c23616" />
+          <circle cx="105" cy="228" r="4" fill="#2d3436" />
+          <circle cx="135" cy="228" r="4" fill="#2d3436" />
+          <circle cx="105" cy="248" r="4" fill="#2d3436" />
+          <circle cx="135" cy="248" r="4" fill="#2d3436" />
+          <path d="M88 192 L120 212 L152 192" fill="none" stroke="#dfe6e9" stroke-width="3" />
+          <circle cx="68" cy="150" r="14" fill="#fab1a0" />
+          <circle cx="172" cy="150" r="14" fill="#fab1a0" />
+          <ellipse cx="120" cy="150" rx="54" ry="50" fill="url(#faceShade)" />
+          <ellipse cx="85" cy="162" rx="10" ry="6" fill="#ff7675" opacity="0.4" />
+          <ellipse cx="155" cy="162" rx="10" ry="6" fill="#ff7675" opacity="0.4" />
+          <path d="M82 122 Q95 116 108 122" stroke="#2d3436" stroke-width="4.5" stroke-linecap="round" fill="none" />
+          <path d="M132 122 Q145 116 158 122" stroke="#2d3436" stroke-width="4.5" stroke-linecap="round" fill="none" />
+          <g id="introEyes">
+            <ellipse cx="95" cy="138" rx="7" ry="8" fill="#2d3436" />
+            <circle cx="97" cy="135" r="2.5" fill="#ffffff" />
+            <ellipse cx="145" cy="138" rx="7" ry="8" fill="#2d3436" />
+            <circle cx="147" cy="135" r="2.5" fill="#ffffff" />
+          </g>
+          <ellipse cx="120" cy="148" rx="9" ry="7" fill="#e17055" />
+          <path d="M120 156 C105 152 75 162 70 174 C85 174 105 165 120 162 C135 165 155 174 170 174 C165 162 135 152 120 156 Z" fill="#2d3436" />
+          <path d="M106 172 Q120 185 134 172" fill="#851e1e" stroke="#2d3436" stroke-width="2" stroke-linecap="round" />
+          <path d="M60 110 C50 60 80 35 105 50 C115 30 135 30 145 50 C165 35 195 60 180 110 Z" fill="url(#hatShade)" stroke="#b2bec3" stroke-width="2" />
+          <rect x="68" y="100" width="104" height="20" rx="4" fill="#ffffff" stroke="#b2bec3" stroke-width="2" />
+          <rect x="74" y="104" width="4" height="12" fill="#009246" />
+          <rect x="78" y="104" width="4" height="12" fill="#ffffff" />
+          <rect x="82" y="104" width="4" height="12" fill="#ce2b37" />
+        </svg>
         </div>
       </div>
-      <div class="slide-footer">
-        <span>Fall 2026 Final UX Project</span>
-        <span>Slide 1 of 10</span>
+      <div class="copy">
+        <h1>Pizza<br>Studio</h1>
+        <p class="lead">An assistant that takes a pizza order by voice or keyboard.</p>
+        <p class="names">Madhav Patel · Juan Pablo Del Rio · Edgar Aguilar Guerrero</p>
       </div>
-    </div>
+    </section>
 
-    <!-- SLIDE 2: Problem Statement & UX Research -->
-    <div class="slide-card" id="slide-2">
-      <div class="slide-header">
-        <h1 class="slide-title">1. UX Research &amp; Target User Needs</h1>
-        <span class="slide-badge">Empathy &amp; Research</span>
-      </div>
-      <div class="slide-body">
-        <div class="grid-2">
-          <div class="feature-card">
-            <h4>The Problem with Traditional Food Apps</h4>
-            <ul>
-              <li>Static, bloated forms with 30+ nested drop-downs.</li>
-              <li>Inaccessible for users with visual, motor, or cognitive impairments.</li>
-              <li>High cognitive load: users get lost midway through customizing ingredients.</li>
-              <li>Frustrating error handling: one mistake often clears the entire form.</li>
-            </ul>
-          </div>
-          <div class="feature-card">
-            <h4>Primary Persona: Elena Rostova (Age 32)</h4>
-            <ul>
-              <li><strong>Profile:</strong> Senior Project Manager with visual impairment.</li>
-              <li><strong>Needs:</strong> Reliable hands-free voice ordering with screen-reader compatibility and immediate audio-visual confirmation.</li>
-              <li><strong>Pain Points:</strong> Misheard speech forcing total restart; lack of feedback on what the system heard.</li>
-              <li><strong>Goal:</strong> Order customized pizza in under 2 minutes with zero friction.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="slide-footer">
-        <span>SOFE4850 UX Design Process</span>
-        <span>Slide 2 of 10</span>
-      </div>
-    </div>
-
-    <!-- SLIDE 3: Avatar Persona & Behavioral Model -->
-    <div class="slide-card" id="slide-3">
-      <div class="slide-header">
-        <h1 class="slide-title">2. Avatar Design: Chef</h1>
-        <span class="slide-badge">Conversational Guide</span>
-      </div>
-      <div class="slide-body">
-        <div class="grid-2">
-          <div class="feature-card">
-            <h4>An Active Conversational Guide, Not Decoration</h4>
-            <ul>
-              <li><strong>Persona:</strong> Warm, knowledgeable Italian Pizzaiolo wearing a classic toque blanche and apron.</li>
-              <li><strong>Tone:</strong> Encouraging, concise, respectful, and reassuring.</li>
-              <li><strong>Role:</strong> Guides the user step-by-step, remembers inputs, handles ambiguities, and celebrates task completion.</li>
-            </ul>
-          </div>
-          <div class="feature-card">
-            <h4>System Status Visibility (Heuristic #1)</h4>
-            <ul>
-              <li>🟢 <strong>Ready &amp; Waiting:</strong> Neutral blink, smiling posture.</li>
-              <li>🔵 <strong>Listening:</strong> Glowing cyan halo, audio waveform ripples.</li>
-              <li>🟡 <strong>Processing:</strong> Gentle tilt, thinking eyebrow expression.</li>
-              <li>🟣 <strong>Speaking:</strong> Real-time animated mouth movements synced to speech synthesis.</li>
-              <li>🟠 <strong>Clarification / Error:</strong> Raised eyebrow, gentle recovery prompt.</li>
-              <li>🌟 <strong>Order Confirmed:</strong> Thumbs-up celebratory pose.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="slide-footer">
-        <span>Nielsen Norman Usability Heuristics</span>
-        <span>Slide 3 of 10</span>
-      </div>
-    </div>
-
-    <!-- SLIDE 4: Task Flow & Conversation Architecture -->
-    <div class="slide-card" id="slide-4">
-      <div class="slide-header">
-        <h1 class="slide-title">3. Conversational Architecture &amp; Logic</h1>
-        <span class="slide-badge">Dialogue Management</span>
-      </div>
-      <div class="slide-body">
-        <div class="grid-2">
-          <div class="feature-card">
-            <h4>Step-by-Step Task Pipeline</h4>
-            <ol style="margin-left: 1.25rem; font-size: 0.95rem;">
-              <li><strong>Greeting &amp; Goal Orientation:</strong> Explain role &amp; prompt pickup vs delivery.</li>
-              <li><strong>Fulfillment Context:</strong> Capture address if delivery selected.</li>
-              <li><strong>Pizza Crafting:</strong> Size (10"-16") → Crust type → Custom Toppings.</li>
-              <li><strong>Order Quantity:</strong> Multi-pizza calculations.</li>
-              <li><strong>Payment Method:</strong> Credit, Debit, Apple Pay, Cash.</li>
-              <li><strong>Review &amp; Final Confirmation:</strong> Complete verbal recap before order placement.</li>
-            </ol>
-          </div>
-          <div class="feature-card">
-            <h4>Multi-Entity Extraction</h4>
-            <p style="font-size: 0.95rem; margin-bottom: 0.75rem;">
-              Advanced users shouldn't have to answer 8 separate prompts. The engine handles compound utterances:
-            </p>
-            <div style="background: #1e293b; padding: 0.75rem; border-radius: 8px; font-family: monospace; font-size: 0.85rem; color: #38bdf8;">
-              "I want 2 large thin crust pizzas with pepperoni and mushrooms for pickup"
+    <section class="slide">
+      <div class="pad">
+        <p class="stub">What we built</p>
+        <h2>Order without a long form.</h2>
+        <div class="checks">
+          <article class="check">
+            <h3>User</h3>
+            <p>Pickup or delivery, without filling twelve fields.</p>
+            <div class="mock">
+              <div class="app-ui user-demo" aria-hidden="true">
+                <span class="avatar-name">The Chef</span>
+                <div class="avatar-caption-bubble">
+                  <p class="avatar-caption-line" id="userCaption">Welcome to Pizza Studio! Would you like pickup or delivery?</p>
+                </div>
+                <div class="quick-chips-container" id="userChips">
+                  <button type="button" class="chip-btn is-picked" data-mode="delivery">
+                    <svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                    Delivery
+                  </button>
+                  <button type="button" class="chip-btn" data-mode="pickup">
+                    <svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></svg>
+                    Pickup
+                  </button>
+                </div>
+              </div>
             </div>
-            <p style="font-size: 0.9rem; margin-top: 0.75rem; color: #22c55e;">
-              ✓ Extracts Quantity (2), Size (Large), Crust (Thin), Toppings (Pepperoni, Mushrooms), and Fulfillment (Pickup) in one turn!
-            </p>
-          </div>
-        </div>
-      </div>
-      <div class="slide-footer">
-        <span>Task &amp; Dialogue Flow</span>
-        <span>Slide 4 of 10</span>
-      </div>
-    </div>
-
-    <!-- SLIDE 5: Voice Interaction & Accessibility -->
-    <div class="slide-card" id="slide-5">
-      <div class="slide-header">
-        <h1 class="slide-title">4. Voice Interaction &amp; Accessibility (VUI)</h1>
-        <span class="slide-badge">WCAG 2.1 AAA Compliant</span>
-      </div>
-      <div class="slide-body">
-        <div class="grid-2">
-          <div class="feature-card">
-            <h4>Speech-to-Text (STT) &amp; Hearing Feedback</h4>
-            <ul>
-              <li>Integrated via the native <strong>Web Speech API</strong>.</li>
-              <li><strong>Instant Transparency:</strong> Shows verbatim what was heard with one-click <code>Retry</code> and <code>Edit</code> buttons.</li>
-              <li>Hands-free microphone shortcut: <strong>Spacebar to speak</strong>.</li>
-              <li>No lock-in: user can speak or type at any turn seamlessly.</li>
-            </ul>
-          </div>
-          <div class="feature-card">
-            <h4>Multimodal Accessibility Features</h4>
-            <ul>
-              <li><strong>Visible Text Alternative:</strong> Every spoken word is rendered simultaneously in the avatar's closed-caption box and chat log.</li>
-              <li><strong>High Contrast Mode:</strong> Instant 1-click toggle for WCAG AAA compliance.</li>
-              <li><strong>Font Resizing:</strong> Standard, Large (115%), and Extra-Large (130%).</li>
-              <li><strong>Voice Speed Controls:</strong> 0.85x, 1.0x, and 1.2x speech rate.</li>
-              <li><strong>Audio Mute Toggle:</strong> For noisy or quiet environments.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="slide-footer">
-        <span>Inclusive &amp; Accessible Design</span>
-        <span>Slide 5 of 10</span>
-      </div>
-    </div>
-
-    <!-- SLIDE 6: Error Prevention & Mid-Flight Recovery -->
-    <div class="slide-card" id="slide-6">
-      <div class="slide-header">
-        <h1 class="slide-title">5. Error Handling &amp; Mid-Flight Recovery</h1>
-        <span class="slide-badge">User Control &amp; Freedom</span>
-      </div>
-      <div class="slide-body">
-        <div class="grid-2">
-          <div class="feature-card">
-            <h4>Error Prevention Mechanisms</h4>
-            <ul>
-              <li><strong>Quick Suggestion Chips:</strong> Tappable pills for valid options eliminate spelling mistakes and ambiguous syntax.</li>
-              <li><strong>Menu Constraints:</strong> Explicitly lists valid options when prompting.</li>
-              <li><strong>Live Visual Pizza Builder:</strong> Instant sensory feedback as toppings and crust update dynamically.</li>
-            </ul>
-          </div>
-          <div class="feature-card">
-            <h4>Zero-Restart Error Recovery</h4>
-            <ul>
-              <li><strong>In-Flight Corrections:</strong> Saying <em>"Actually make it Medium instead of Large"</em> modifies the state without restarting.</li>
-              <li><strong>Receipt Edit Links:</strong> Clicking "Edit" directly on the live order receipt jumps straight to that entity.</li>
-              <li><strong>Invalid Answer Graceful Handling:</strong> Asking for "Ice Cream" causes the Chef to politely explain available toppings without failing.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="slide-footer">
-        <span>Resilient Conversational UX</span>
-        <span>Slide 6 of 10</span>
-      </div>
-    </div>
-
-    <!-- SLIDE 7: Minimum Conversation Test Cases (Rubric Verification) -->
-    <div class="slide-card" id="slide-7">
-      <div class="slide-header">
-        <h1 class="slide-title">6. Rubric Minimum Test Cases (100% Pass)</h1>
-        <span class="slide-badge">Evaluation Matrix</span>
-      </div>
-      <div class="slide-body">
-        <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem; text-align: left;">
-          <thead>
-            <tr style="border-bottom: 2px solid #475569; color: var(--secondary);">
-              <th style="padding: 8px;">Test Case</th>
-              <th style="padding: 8px;">Scenario &amp; Trigger</th>
-              <th style="padding: 8px;">Expected System Behavior</th>
-              <th style="padding: 8px;">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr style="border-bottom: 1px solid #334155;">
-              <td style="padding: 8px; font-weight: 700;">1. Normal Flow</td>
-              <td style="padding: 8px;">Valid inputs from Delivery to Confirmation</td>
-              <td style="padding: 8px;">Completes full order seamlessly</td>
-              <td style="padding: 8px; color: #22c55e; font-weight: 700;">PASSED ✓</td>
-            </tr>
-            <tr style="border-bottom: 1px solid #334155;">
-              <td style="padding: 8px; font-weight: 700;">2. Missing Info</td>
-              <td style="padding: 8px;">User says "I want a pizza"</td>
-              <td style="padding: 8px;">Detects missing fields; asks for pickup vs delivery</td>
-              <td style="padding: 8px; color: #22c55e; font-weight: 700;">PASSED ✓</td>
-            </tr>
-            <tr style="border-bottom: 1px solid #334155;">
-              <td style="padding: 8px; font-weight: 700;">3. Invalid Answer</td>
-              <td style="padding: 8px;">User asks for "Chocolate Ice Cream"</td>
-              <td style="padding: 8px;">Avatar shows puzzled face &amp; lists supported toppings</td>
-              <td style="padding: 8px; color: #22c55e; font-weight: 700;">PASSED ✓</td>
-            </tr>
-            <tr style="border-bottom: 1px solid #334155;">
-              <td style="padding: 8px; font-weight: 700;">4. Mid-Flight Correction</td>
-              <td style="padding: 8px;">"Actually make it Medium and Pickup"</td>
-              <td style="padding: 8px;">Updates state smoothly without restarting flow</td>
-              <td style="padding: 8px; color: #22c55e; font-weight: 700;">PASSED ✓</td>
-            </tr>
-            <tr style="border-bottom: 1px solid #334155;">
-              <td style="padding: 8px; font-weight: 700;">5. Speech Recognition Issue</td>
-              <td style="padding: 8px;">Muffled / unclear speech input</td>
-              <td style="padding: 8px;">Shows heard feedback with Retry and Edit options</td>
-              <td style="padding: 8px; color: #22c55e; font-weight: 700;">PASSED ✓</td>
-            </tr>
-            <tr>
-              <td style="padding: 8px; font-weight: 700;">6. Final Confirmation</td>
-              <td style="padding: 8px;">Summarizes order details &amp; asks "Is that correct?"</td>
-              <td style="padding: 8px;">Confirms order &amp; triggers celebration pose</td>
-              <td style="padding: 8px; color: #22c55e; font-weight: 700;">PASSED ✓</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="slide-footer">
-        <span>Section 11 Guideline Compliance</span>
-        <span>Slide 7 of 10</span>
-      </div>
-    </div>
-
-    <!-- SLIDE 8: Usability Testing Results -->
-    <div class="slide-card" id="slide-8">
-      <div class="slide-header">
-        <h1 class="slide-title">7. Usability Testing &amp; Empirical Results</h1>
-        <span class="slide-badge">Evaluation with 3 Users</span>
-      </div>
-      <div class="slide-body">
-        <div class="grid-2">
-          <div class="feature-card">
-            <h4>Evaluation Protocol</h4>
-            <ul>
-              <li><strong>Participants:</strong> 3 diverse users (User 1: Voice-reliant / motor impaired; User 2: Multitasking college student; User 3: Non-native speaker).</li>
-              <li><strong>Tasks:</strong> Normal order, mid-order modification, invalid topping recovery, and hands-free delivery order.</li>
-              <li><strong>Metrics:</strong> Task Completion (100%), Average Time on Task (1m 42s), System Usability Scale (SUS).</li>
-            </ul>
-          </div>
-          <div class="feature-card">
-            <h4>Quantitative SUS Score: 92.5 / 100</h4>
-            <div style="font-size: 2.2rem; font-weight: 800; color: #22c55e; margin: 0.5rem 0;">
-              Grade: A+ (Top 5% of VUI systems)
+          </article>
+          <article class="check">
+            <h3>Input</h3>
+            <p>Speak, type, or tap a chip.</p>
+            <div class="mock">
+              <div class="app-ui input-demo" aria-hidden="true">
+                <div class="avatar-caption-bubble">
+                  <p class="avatar-caption-line" id="inputCaption">What size pizza would you like?</p>
+                </div>
+                <div class="speech-heard-box" id="heardBox">
+                  <div><strong>Heard:</strong> <span class="heard-text" id="heardText">Listening...</span></div>
+                </div>
+                <div class="input-dock">
+                  <div class="quick-chips-container" id="inputChips">
+                    <button type="button" class="chip-btn" data-size="Small">Small</button>
+                    <button type="button" class="chip-btn" data-size="Medium">Medium</button>
+                    <button type="button" class="chip-btn" data-size="Large">Large</button>
+                  </div>
+                  <div class="chat-input-bar">
+                    <span class="chat-text-input is-placeholder" id="demoTyped">Type your answer, tap a choice above, or click the mic...</span>
+                    <button type="button" class="mic-action-btn" id="demoMic" aria-hidden="true">
+                      <svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>
+                    </button>
+                    <button type="button" class="btn-send" aria-hidden="true">
+                      <svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"/><path d="M6 12h16"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
-            <ul>
-              <li><em>"Seeing the pizza update visually while the Chef talked gave me 100% confidence my order was right."</em> — Participant 1</li>
-              <li><em>"Being able to change size without restarting is something even real delivery apps fail at."</em> — Participant 2</li>
-            </ul>
+          </article>
+          <article class="check">
+            <h3>Feedback</h3>
+            <p>Steps, ticket, and pizza update as answers come in.</p>
+            <div class="mock">
+              <div class="app-ui feedback-demo" aria-hidden="true">
+                <nav class="order-stepper" id="demoStepper">
+                  <div class="step-pill active" data-step="0"><span class="step-num">1</span> Pickup</div>
+                  <div class="step-connector" data-from="0"><span class="step-connector-fill"></span></div>
+                  <div class="step-pill" data-step="1"><span class="step-num">2</span> Size</div>
+                  <div class="step-connector" data-from="1"><span class="step-connector-fill"></span></div>
+                  <div class="step-pill" data-step="2"><span class="step-num">3</span> Toppings</div>
+                  <div class="step-connector" data-from="2"><span class="step-connector-fill"></span></div>
+                  <div class="step-pill" data-step="3"><span class="step-num">4</span> Pay</div>
+                  <div class="step-connector" data-from="3"><span class="step-connector-fill"></span></div>
+                  <div class="step-pill" data-step="4"><span class="step-num">5</span> Confirm</div>
+                </nav>
+                <div class="feedback-body">
+                  <div class="pizza-stage">
+                    <div class="pizza-canvas-wrapper">
+                      <div class="pizza-plate" id="demoPlate">
+                        <div class="pizza-crust" id="demoCrust">
+                          <div class="pizza-sauce">
+                            <div class="pizza-cheese" id="demoCheese">
+                              <div id="demoToppings" style="position:absolute;width:100%;height:100%;"></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ticket-mini">
+                    <div class="summary-header">
+                      <h4>Your Order</h4>
+                      <span class="order-pill-type" id="demoFulfill">NEW ORDER</span>
+                    </div>
+                    <div class="ticket-item-row"><span class="ticket-item-label">Size</span><span class="ticket-item-val" id="demoSize">—</span></div>
+                    <div class="ticket-item-row"><span class="ticket-item-label">Crust</span><span class="ticket-item-val" id="demoCrustVal">—</span></div>
+                    <div class="ticket-item-row"><span class="ticket-item-label">Toppings</span><span class="ticket-item-val" id="demoTopVal">—</span></div>
+                    <div class="ticket-pricing-row total-row"><span>Total</span><span id="demoTotal">$0.00</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="pad">
+        <p class="stub">Conversation</p>
+        <h2>Ask, keep, confirm.</h2>
+        <div class="conv-fill">
+          <div class="path">
+            <div>Greet<small>pickup or delivery</small></div>
+            <div>Collect<small>size, crust, toppings</small></div>
+            <div>Confirm<small>read the order back</small></div>
+            <div>Done<small>summary</small></div>
+          </div>
+          <div class="branches">
+            <article>
+              <h3>Incomplete</h3>
+              <p>Ask for the missing field.</p>
+            </article>
+            <article>
+              <h3>Invalid</h3>
+              <p>Show valid options.</p>
+            </article>
+            <article>
+              <h3>Correction</h3>
+              <p>Edit, no restart.</p>
+            </article>
           </div>
         </div>
       </div>
-      <div class="slide-footer">
-        <span>Empirical Usability Validation</span>
-        <span>Slide 8 of 10</span>
-      </div>
-    </div>
+    </section>
 
-    <!-- SLIDE 9: Design Refinements & Iterations -->
-    <div class="slide-card" id="slide-9">
-      <div class="slide-header">
-        <h1 class="slide-title">8. Key Design Iterations &amp; Refinements</h1>
-        <span class="slide-badge">Iterative Prototyping</span>
-      </div>
-      <div class="slide-body">
-        <div class="grid-2">
-          <div class="feature-card">
-            <h4 style="color: #ef4444;">Before Usability Testing</h4>
-            <ul>
-              <li>Voice-only confirmation led to anxiety about speech transcription accuracy.</li>
-              <li>Users had to guess topping names from memory.</li>
-              <li>Correction required specific command keywords ("update size").</li>
-              <li>Chef mouth was static during text-to-speech playback.</li>
-            </ul>
-          </div>
-          <div class="feature-card">
-            <h4 style="color: #22c55e;">After Usability Testing Refinements</h4>
-            <ul>
-              <li>Added <strong>Speech Feedback Banner</strong> with immediate <code>[Edit]</code> and <code>[Retry]</code> buttons.</li>
-              <li>Introduced <strong>Quick Suggestion Chips</strong> under avatar prompts for 1-click error prevention.</li>
-              <li>Expanded NLP synonyms to allow natural phrasing (<em>"actually make it medium"</em>, <em>"swap to pickup"</em>).</li>
-              <li>Added dynamic phoneme-synced mouth animation to the Chef during speech.</li>
-            </ul>
-          </div>
+    <section class="slide s4">
+      <div class="stage">
+        <div class="bubble" id="demoBubble">Waiting</div>
+        <div class="chef-frame demo-frame">
+        <svg id="demoChef" viewBox="20 22 200 225" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="demoFace" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#ffeaa7" />
+              <stop offset="100%" stop-color="#fab1a0" />
+            </radialGradient>
+            <linearGradient id="demoHat" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#dfe6e9" />
+            </linearGradient>
+          </defs>
+          <g id="demoThumbs" style="display:none">
+            <ellipse cx="195" cy="210" rx="14" ry="12" fill="#ffeaa7" stroke="#b2bec3" stroke-width="1.5" />
+            <rect x="198" y="190" width="10" height="18" rx="5" fill="#ffeaa7" stroke="#b2bec3" stroke-width="1.5" />
+          </g>
+          <path d="M52 214 L188 214 L204 278 L36 278 Z" fill="#ffffff" stroke="#b2bec3" stroke-width="2" />
+          <ellipse cx="120" cy="198" rx="26" ry="20" fill="#fab1a0" />
+          <path d="M88 190 L152 190 L138 222 L120 232 L102 222 Z" fill="#c23616" />
+          <circle cx="105" cy="228" r="4" fill="#2d3436" />
+          <circle cx="135" cy="228" r="4" fill="#2d3436" />
+          <circle cx="105" cy="248" r="4" fill="#2d3436" />
+          <circle cx="135" cy="248" r="4" fill="#2d3436" />
+          <path d="M88 192 L120 212 L152 192" fill="none" stroke="#dfe6e9" stroke-width="3" />
+          <circle cx="68" cy="150" r="14" fill="#fab1a0" />
+          <circle cx="172" cy="150" r="14" fill="#fab1a0" />
+          <ellipse cx="120" cy="150" rx="54" ry="50" fill="url(#demoFace)" />
+          <ellipse id="dCheekL" cx="85" cy="162" rx="10" ry="6" fill="#ff7675" opacity="0.4" />
+          <ellipse id="dCheekR" cx="155" cy="162" rx="10" ry="6" fill="#ff7675" opacity="0.4" />
+          <path id="dBrowL" d="M82 122 Q95 116 108 122" stroke="#2d3436" stroke-width="4.5" stroke-linecap="round" fill="none" />
+          <path id="dBrowR" d="M132 122 Q145 116 158 122" stroke="#2d3436" stroke-width="4.5" stroke-linecap="round" fill="none" />
+          <ellipse id="dEyeL" cx="95" cy="138" rx="7" ry="8" fill="#2d3436" />
+          <circle id="dShineL" cx="97" cy="135" r="2.5" fill="#ffffff" />
+          <ellipse id="dEyeR" cx="145" cy="138" rx="7" ry="8" fill="#2d3436" />
+          <circle id="dShineR" cx="147" cy="135" r="2.5" fill="#ffffff" />
+          <ellipse cx="120" cy="148" rx="9" ry="7" fill="#e17055" />
+          <path d="M120 156 C105 152 75 162 70 174 C85 174 105 165 120 162 C135 165 155 174 170 174 C165 162 135 152 120 156 Z" fill="#2d3436" />
+          <path id="dMouth" d="M106 172 Q120 185 134 172" fill="#851e1e" stroke="#2d3436" stroke-width="2" stroke-linecap="round" />
+          <path d="M60 110 C50 60 80 35 105 50 C115 30 135 30 145 50 C165 35 195 60 180 110 Z" fill="url(#demoHat)" stroke="#b2bec3" stroke-width="2" />
+          <rect x="68" y="100" width="104" height="20" rx="4" fill="#ffffff" stroke="#b2bec3" stroke-width="2" />
+          <rect x="74" y="104" width="4" height="12" fill="#009246" />
+          <rect x="78" y="104" width="4" height="12" fill="#ffffff" />
+          <rect x="82" y="104" width="4" height="12" fill="#ce2b37" />
+        </svg>
         </div>
       </div>
-      <div class="slide-footer">
-        <span>UX Design Evolution</span>
-        <span>Slide 9 of 10</span>
-      </div>
-    </div>
-
-    <!-- SLIDE 10: Live Demo & Conclusion -->
-    <div class="slide-card" id="slide-10">
-      <div class="slide-header">
-        <h1 class="slide-title">9. Live Demo &amp; Conclusion</h1>
-        <span class="slide-badge">Live Prototype</span>
-      </div>
-      <div class="slide-body" style="text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-        <h2 style="font-size: 2rem; color: #fff; margin-bottom: 1rem;">Experience Pizza Studio Live</h2>
-        <p style="font-size: 1.2rem; color: #94a3b8; max-width: 700px; margin-bottom: 1.5rem;">
-          Try talking with the Chef or testing any of the 6 evaluation scenarios using the built-in Rubric Test Runner.
-        </p>
-        <a href="index.html" class="btn-launch" target="_blank">
-          🚀 Launch Interactive Prototype
-        </a>
-        <div style="margin-top: 2rem; font-size: 0.95rem; color: #64748b;">
-          Technology supports the UX — it does not replace good UX design.<br />
-          Thank you for listening! Questions?
+      <div class="copy">
+        <p class="stub">Interface</p>
+        <h2>Status on the chef.</h2>
+        <p class="lead">Each expression matches a system state. Spoken replies also appear as text.</p>
+        <div class="expr-list" id="exprList">
+          <span data-k="waiting"><i></i> Waiting</span>
+          <span data-k="listening"><i></i> Listening</span>
+          <span data-k="processing"><i></i> Processing</span>
+          <span data-k="speaking"><i></i> Speaking</span>
+          <span data-k="confused"><i></i> Confused</span>
+          <span data-k="happy"><i></i> Happy</span>
         </div>
       </div>
-      <div class="slide-footer">
-        <span>Ontario Tech University • SOFE4850 Fall 2026</span>
-        <span>Slide 10 of 10</span>
-      </div>
-    </div>
+    </section>
 
+    <section class="slide">
+      <div class="pad">
+        <p class="stub">Errors and testing</p>
+        <h2>Error handling</h2>
+        <p class="lead">If an answer is missing, unsupported, or changed, the order is not wiped.</p>
+        <div class="err-fill">
+          <div class="stamps">
+            <article class="stamp">
+              <h3>Incomplete</h3>
+              <p>Asks only for the field that is still empty.</p>
+            </article>
+            <article class="stamp">
+              <h3>Invalid</h3>
+              <p>Rejects answers that are not on the menu and lists valid options.</p>
+            </article>
+            <article class="stamp">
+              <h3>Correction</h3>
+              <p>An earlier field can be edited. The rest of the order stays.</p>
+            </article>
+          </div>
+          <p class="note">After testing we added a speech transcript with retry, and a change path that does not restart.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide s6">
+      <div>
+        <h1>Demo</h1>
+        <a href="https://pizza-studio-beige.vercel.app/" target="_blank" rel="noopener">pizza-studio-beige.vercel.app</a>
+      </div>
+    </section>
   </div>
-
-  <!-- Bottom Navigation Bar -->
-  <footer class="nav-bar">
-    <button id="prevBtn" class="btn-slide-nav" disabled>← Previous</button>
-    <div class="slide-counter">
-      Slide <span id="currentSlideNum">1</span> / <span id="totalSlidesNum">10</span>
-    </div>
-    <button id="nextBtn" class="btn-slide-nav">Next →</button>
-  </footer>
-
+  <div class="nav" id="nav"></div>
+  <button class="fs-btn" id="fsBtn" type="button">Full screen</button>
   <script>
-    let currentSlide = 1;
-    const totalSlides = 10;
 
-    const prevBtn = document.getElementById('prevBtn');
-    const nextBtn = document.getElementById('nextBtn');
-    const currentSlideNum = document.getElementById('currentSlideNum');
-
-    function showSlide(num) {
-      document.querySelectorAll('.slide-card').forEach(s => s.classList.remove('active'));
-      const target = document.getElementById(`slide-${num}`);
-      if (target) {
-        target.classList.add('active');
-      }
-      currentSlide = num;
-      currentSlideNum.textContent = num;
-      prevBtn.disabled = (num === 1);
-      nextBtn.disabled = (num === totalSlides);
+    const smile = 'M106 172 Q120 185 134 172';
+    const visemes = [smile, 'M107 173 Q120 188 133 173', 'M105 172 Q120 196 135 172', 'M108 174 Q120 192 132 174 Q120 184 108 174'];
+    const faces = {
+      waiting: { bL:'M82 122 Q95 116 108 122', bR:'M132 122 Q145 116 158 122', m:smile, rx:7, ry:8, sx:2, sy:-3, ch:0.4, label:'Waiting' },
+      listening: { bL:'M80 118 Q95 108 110 118', bR:'M130 118 Q145 108 160 118', m:'M108 176 Q120 179 132 176', rx:8, ry:9, sx:2.5, sy:-3.5, ch:0.55, label:'Listening' },
+      processing: { bL:'M82 128 Q95 122 108 124', bR:'M132 114 Q145 106 158 118', m:'M110 176 Q120 178 130 176', rx:6.5, ry:7, sx:3.5, sy:-2, ch:0.3, label:'Thinking' },
+      speaking: { bL:'M82 120 Q95 114 108 120', bR:'M132 120 Q145 114 158 120', m:smile, rx:7, ry:8, sx:2, sy:-3, ch:0.5, label:'Talking' },
+      confused: { bL:'M82 130 Q95 126 108 128', bR:'M132 108 Q145 100 160 112', m:'M110 176 Q116 170 122 176 Q128 182 134 176', rx:7.5, ry:8.5, sx:1, sy:-2, ch:0.25, label:'Hmm?' },
+      happy: { bL:'M82 118 Q95 112 108 118', bR:'M132 118 Q145 112 158 118', m:'M100 170 Q120 198 140 170 Z', rx:7, ry:6.5, sx:2, sy:-3.5, ch:0.75, label:'All set!' }
+    };
+    const order = ['waiting','listening','processing','speaking','confused','happy'];
+    let exprI = 0;
+    let talkTimer = null;
+    function applyDemo(f) {
+      document.getElementById('dBrowL').setAttribute('d', f.bL);
+      document.getElementById('dBrowR').setAttribute('d', f.bR);
+      document.getElementById('dMouth').setAttribute('d', f.m);
+      document.getElementById('dEyeL').setAttribute('rx', f.rx);
+      document.getElementById('dEyeL').setAttribute('ry', f.ry);
+      document.getElementById('dEyeR').setAttribute('rx', f.rx);
+      document.getElementById('dEyeR').setAttribute('ry', f.ry);
+      document.getElementById('dShineL').setAttribute('cx', 95 + f.sx);
+      document.getElementById('dShineL').setAttribute('cy', 138 + f.sy);
+      document.getElementById('dShineR').setAttribute('cx', 145 + f.sx);
+      document.getElementById('dShineR').setAttribute('cy', 138 + f.sy);
+      document.getElementById('dCheekL').setAttribute('opacity', f.ch);
+      document.getElementById('dCheekR').setAttribute('opacity', f.ch);
     }
-
-    prevBtn.addEventListener('click', () => {
-      if (currentSlide > 1) showSlide(currentSlide - 1);
-    });
-
-    nextBtn.addEventListener('click', () => {
-      if (currentSlide < totalSlides) showSlide(currentSlide + 1);
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
-        if (currentSlide < totalSlides) showSlide(currentSlide + 1);
-      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-        if (currentSlide > 1) showSlide(currentSlide - 1);
+    function setExpr(key) {
+      if (talkTimer) { clearInterval(talkTimer); talkTimer = null; }
+      const f = faces[key];
+      applyDemo(f);
+      document.getElementById('demoBubble').textContent = f.label;
+      document.getElementById('demoThumbs').style.display = key === 'happy' ? 'block' : 'none';
+      document.querySelectorAll('#exprList span').forEach((el) => el.classList.toggle('on', el.dataset.k === key));
+      if (key === 'speaking') {
+        talkTimer = setInterval(() => {
+          document.getElementById('dMouth').setAttribute('d', visemes[Math.floor(Math.random()*visemes.length)]);
+        }, 160);
       }
+    }
+    setExpr(order[0]);
+    setInterval(() => {
+      exprI = (exprI + 1) % order.length;
+      setExpr(order[exprI]);
+    }, 3000);
+
+    const intro = document.getElementById('introChef');
+    function introLook() {
+      intro.classList.add('is-looking');
+      setTimeout(() => {
+        intro.classList.remove('is-looking');
+        setTimeout(introLook, 2000);
+      }, 3000);
+    }
+    introLook();
+
+    function setSlideScale() {
+      const fs = document.fullscreenElement || document.webkitFullscreenElement;
+      const w = window.innerWidth * (fs ? 1 : 0.96);
+      const h = window.innerHeight * (fs ? 1 : 0.93);
+      const scale = Math.max(0.35, Math.min(w / 1280, h / 720));
+      document.documentElement.style.setProperty('--slide-scale', String(scale));
+    }
+    setSlideScale();
+    window.addEventListener('resize', setSlideScale);
+    document.addEventListener('fullscreenchange', setSlideScale);
+    document.addEventListener('webkitfullscreenchange', setSlideScale);
+
+    const userCaption = document.getElementById('userCaption');
+    const userChips = document.querySelectorAll('#userChips .chip-btn');
+    let userMode = 0;
+    function paintUser() {
+      const delivery = userMode === 0;
+      userChips.forEach((btn) => btn.classList.toggle('is-picked', (btn.dataset.mode === 'delivery') === delivery));
+      userCaption.textContent = delivery
+        ? 'Delivery it is. What address should we send this to?'
+        : 'Pickup — we will have it ready at the counter.';
+    }
+    paintUser();
+    setInterval(() => { userMode = 1 - userMode; paintUser(); }, 2600);
+
+    const inputCaption = document.getElementById('inputCaption');
+    const demoTyped = document.getElementById('demoTyped');
+    const demoMic = document.getElementById('demoMic');
+    const heardBox = document.getElementById('heardBox');
+    const heardText = document.getElementById('heardText');
+    const inputChips = document.querySelectorAll('#inputChips .chip-btn');
+    const placeholder = 'Type your answer, tap a choice above, or click the mic...';
+    const typedPhrase = 'Large';
+    let inputTick = 0;
+    function paintInput() {
+      const t = inputTick % 16;
+      inputChips.forEach((c) => c.classList.remove('is-picked'));
+      demoMic.classList.remove('active-listening');
+      heardBox.classList.remove('on');
+      if (t < 4) {
+        inputCaption.textContent = 'What size pizza would you like?';
+        demoTyped.textContent = placeholder;
+        demoTyped.classList.add('is-placeholder');
+        if (t === 2) inputChips[2].classList.add('is-picked');
+      } else if (t < 9) {
+        const n = t - 3;
+        demoTyped.textContent = typedPhrase.slice(0, n) + (n < typedPhrase.length ? '|' : '');
+        demoTyped.classList.toggle('is-placeholder', n === 0);
+        if (n >= typedPhrase.length) inputChips[2].classList.add('is-picked');
+      } else if (t < 13) {
+        demoTyped.textContent = placeholder;
+        demoTyped.classList.add('is-placeholder');
+        demoMic.classList.add('active-listening');
+        heardBox.classList.add('on');
+        heardText.textContent = t < 11 ? 'Listening...' : 'Large please';
+      } else {
+        demoTyped.textContent = placeholder;
+        demoTyped.classList.add('is-placeholder');
+      }
+    }
+    paintInput();
+    setInterval(() => { inputTick += 1; paintInput(); }, 380);
+
+    const demoFrames = [
+      { done: [], active: 0, fulfill: 'NEW ORDER', size: '—', crust: '—', toppings: '—', total: '$0.00', pie: 0.82, crustW: '0.32rem', pep: false },
+      { done: [0], active: 1, fulfill: 'DELIVERY', size: '—', crust: '—', toppings: '—', total: '$0.00', pie: 0.82, crustW: '0.32rem', pep: false },
+      { done: [0, 1], active: 2, fulfill: 'DELIVERY', size: 'Large', crust: 'Hand-tossed', toppings: '—', total: '$16.99', pie: 1, crustW: '0.38rem', pep: false },
+      { done: [0, 1, 2], active: 3, fulfill: 'DELIVERY', size: 'Large', crust: 'Hand-tossed', toppings: 'Pepperoni', total: '$18.99', pie: 1, crustW: '0.38rem', pep: true },
+      { done: [0, 1, 2, 3], active: 4, fulfill: 'DELIVERY', size: 'Large', crust: 'Hand-tossed', toppings: 'Pepperoni', total: '$21.46', pie: 1, crustW: '0.38rem', pep: true },
+      { done: [0, 1, 2, 3, 4], active: -1, fulfill: 'DELIVERY', size: 'Large', crust: 'Hand-tossed', toppings: 'Pepperoni', total: '$21.46', pie: 1, crustW: '0.38rem', pep: true }
+    ];
+    const pills = [...document.querySelectorAll('#demoStepper .step-pill')];
+    const connectors = [...document.querySelectorAll('#demoStepper .step-connector')];
+    const demoPlate = document.getElementById('demoPlate');
+    const demoCrust = document.getElementById('demoCrust');
+    const demoToppings = document.getElementById('demoToppings');
+    const pepSpots = [
+      { x: 28, y: 18 }, { x: 58, y: 22 }, { x: 18, y: 48 }, { x: 48, y: 42 },
+      { x: 68, y: 52 }, { x: 32, y: 68 }, { x: 55, y: 70 }
+    ];
+    function renderPepperoni(on) {
+      demoToppings.innerHTML = '';
+      if (!on) return;
+      pepSpots.forEach((p, idx) => {
+        const el = document.createElement('span');
+        el.className = 'topping-element topping-pepperoni';
+        el.style.left = p.x + '%';
+        el.style.top = p.y + '%';
+        el.style.transform = 'scale(0.2)';
+        demoToppings.appendChild(el);
+        setTimeout(() => { el.style.transform = 'scale(1) rotate(' + (idx * 37) + 'deg)'; el.style.transition = 'transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275)'; }, 30 * idx);
+      });
+    }
+    let fbFrame = 0;
+    let lastPep = false;
+    function paintFeedback() {
+      const f = demoFrames[fbFrame];
+      pills.forEach((pill, idx) => {
+        const num = pill.querySelector('.step-num');
+        pill.classList.remove('active', 'done');
+        if (f.done.includes(idx)) {
+          pill.classList.add('done');
+          num.textContent = '✓';
+        } else {
+          num.textContent = String(idx + 1);
+          if (idx === f.active) pill.classList.add('active');
+        }
+      });
+      connectors.forEach((c) => {
+        const from = Number(c.dataset.from);
+        const shouldFill = f.done.includes(from);
+        if (shouldFill) {
+          if (!c.classList.contains('is-filled')) {
+            c.classList.add('is-filling');
+            requestAnimationFrame(() => c.classList.add('is-filled'));
+          }
+        } else {
+          c.classList.remove('is-filled', 'is-filling');
+        }
+      });
+      const fulfill = document.getElementById('demoFulfill');
+      fulfill.textContent = f.fulfill;
+      fulfill.classList.toggle('active', f.fulfill !== 'NEW ORDER');
+      document.getElementById('demoSize').textContent = f.size;
+      document.getElementById('demoCrustVal').textContent = f.crust;
+      document.getElementById('demoTopVal').textContent = f.toppings;
+      document.getElementById('demoTotal').textContent = f.total;
+      demoPlate.style.transform = 'scale(' + f.pie + ')';
+      demoCrust.style.borderWidth = f.crustW;
+      if (f.pep !== lastPep) {
+        lastPep = f.pep;
+        renderPepperoni(f.pep);
+      }
+    }
+    paintFeedback();
+    setInterval(() => {
+      fbFrame = (fbFrame + 1) % demoFrames.length;
+      if (fbFrame === 0) lastPep = true;
+      paintFeedback();
+    }, 1800);
+
+    const slides = [...document.querySelectorAll('.slide')];
+    const nav = document.getElementById('nav');
+    let i = 0;
+    slides.forEach((_, n) => {
+      const b = document.createElement('button');
+      if (!n) b.className = 'on';
+      b.onclick = () => go(n);
+      nav.appendChild(b);
+    });
+    function go(n) {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, k) => s.classList.toggle('on', k === i));
+      [...nav.children].forEach((d, k) => d.classList.toggle('on', k === i));
+    }
+    document.addEventListener('keydown', (e) => {
+      if (['ArrowRight','PageDown',' ','Enter'].includes(e.key)) { e.preventDefault(); go(i+1); }
+      if (['ArrowLeft','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); go(i-1); }
+    });
+    const fsBtn = document.getElementById('fsBtn');
+    function inFs() { return document.fullscreenElement || document.webkitFullscreenElement; }
+    fsBtn.addEventListener('click', () => {
+      const root = document.documentElement;
+      if (!inFs()) {
+        (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+      } else {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      fsBtn.textContent = inFs() ? 'Exit' : 'Full screen';
+      setSlideScale();
+    });
+    document.addEventListener('webkitfullscreenchange', () => {
+      fsBtn.textContent = inFs() ? 'Exit' : 'Full screen';
+      setSlideScale();
     });
   </script>
 </body>

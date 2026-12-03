@@ -4,5 +4,6 @@ docs/
 node_modules/
 .vercel
 dist/
+DEMO-CUES.md
 .env
 .env.*

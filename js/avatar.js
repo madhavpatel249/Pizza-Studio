@@ -43,16 +43,14 @@ class ChefAvatar {
 
         <!-- Torso & Chef Jacket -->
         <g id="chefTorso">
-          <path d="M50 240 L190 240 L205 280 L35 280 Z" fill="#ffffff" stroke="#b2bec3" stroke-width="2" />
-          <!-- Red Neck Scarf -->
-          <path d="M95 198 L145 198 L130 225 L120 235 L110 225 Z" fill="#c23616" />
-          <!-- Jacket Buttons -->
-          <circle cx="105" cy="245" r="4" fill="#2d3436" />
-          <circle cx="135" cy="245" r="4" fill="#2d3436" />
-          <circle cx="105" cy="265" r="4" fill="#2d3436" />
-          <circle cx="135" cy="265" r="4" fill="#2d3436" />
-          <!-- Collar -->
-          <path d="M85 195 L120 215 L155 195" fill="none" stroke="#dfe6e9" stroke-width="3" />
+          <path d="M52 214 L188 214 L204 278 L36 278 Z" fill="#ffffff" stroke="#b2bec3" stroke-width="2" />
+          <ellipse cx="120" cy="198" rx="26" ry="20" fill="#fab1a0" />
+          <path d="M88 190 L152 190 L138 222 L120 232 L102 222 Z" fill="#c23616" />
+          <circle cx="105" cy="228" r="4" fill="#2d3436" />
+          <circle cx="135" cy="228" r="4" fill="#2d3436" />
+          <circle cx="105" cy="248" r="4" fill="#2d3436" />
+          <circle cx="135" cy="248" r="4" fill="#2d3436" />
+          <path d="M88 192 L120 212 L152 192" fill="none" stroke="#dfe6e9" stroke-width="3" />
         </g>
 
         <!-- Head Group -->
