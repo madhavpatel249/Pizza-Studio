@@ -1,1 +1,1 @@
-Pizza Studio is the SOFE4850 User Experience Engineering (Fall 2026) final project at Ontario Tech University, created by Madhav Patel, Juan Pablo Del Rio, and Edgar Aguilar Guerrero: a browser-based voice and text pizza-ordering prototype with a Chef avatar.
+Pizza Studio is the SOFE4850 User Experience Engineering (Fall 2026) final project at Ontario Tech University, created by Madhav Patel, Juan Pablo Del Rio, and Edgar Aguilar Guerrero: a browser-based voice and text pizza-ordering prototype with a Chef avatar. pizza-studio-beige.vercel.app
